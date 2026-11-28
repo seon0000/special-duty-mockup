@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>블루 아카이브 특별 당번 시스템 기획서</title>
+<style>
+@import url('https://cdn.jsdelivr.net/gh/moonspam/NanumSquare@2.0/nanumsquare.css');
+:root{--ink:#222;--sub:#555;--line:#ccc;--th:#f2f2f2;--pt:#C25E00}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'NanumSquare','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;background:#e9e9e9;color:var(--ink);word-break:keep-all;overflow:hidden}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#deck{position:relative;width:1280px;height:720px;transform-origin:center center;background:#fff}
+.slide{position:absolute;inset:0;padding:40px 64px 80px;display:flex;flex-direction:column;background:#fff;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s}
+.slide.active{opacity:1;visibility:visible;transition:opacity .35s ease}
+.sec{font-size:13px;font-weight:800;color:var(--pt);letter-spacing:.04em;margin-bottom:6px}
+h2{font-size:32px;font-weight:800;line-height:1.3}
+.lead{font-size:15px;font-weight:700;line-height:1.6;margin-top:8px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.body{flex:1;min-height:0;overflow:hidden;margin-top:18px;font-size:15px;line-height:1.6}
+.body p{margin-bottom:10px}
+.body p:last-child{margin-bottom:0}
+.pnum{position:absolute;right:64px;bottom:30px;font-size:14px;color:#222;font-weight:700}
+b,strong{font-weight:800}
+.pt{color:var(--pt)}
+.note{font-size:13px;color:var(--sub);line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.5}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--th);font-weight:800}
+td.n,th.n{text-align:right}
+td.c,th.c{text-align:center}
+.mt{margin-top:14px}
+.split{display:grid;gap:28px;height:100%;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-height:0}
+.h3{font-size:15px;font-weight:800;margin-bottom:6px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;font-size:14px}
+.flow span{border:1px solid var(--line);padding:5px 10px}
+.flow i{font-style:normal;color:var(--sub)}
+/* 목업 삽입 */
+.shot{position:relative;width:100%;aspect-ratio:16/9;border:1px solid var(--line);background:#f4f4f4;overflow:hidden}
+.shot iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.shot .cap{position:absolute;left:0;bottom:0;background:#fff;border-top:1px solid var(--line);border-right:1px solid var(--line);font-size:12px;font-weight:700;padding:2px 8px;z-index:2}
+.mk{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;background:#222;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:3;border:2px solid #fff}
+.mkn{display:inline-flex;width:20px;height:20px;background:#222;color:#fff;font-size:12px;font-weight:800;align-items:center;justify-content:center;vertical-align:1px}
+.demo{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:13px;font-weight:800;border:1px solid #222;background:#fff;color:#222;padding:5px 12px;cursor:pointer}
+.demo:hover{background:#222;color:#fff}
+.demo:before{content:"▶";font-size:10px}
+.demo.s{padding:0 8px;font-size:12px}
+table.tight td,table.tight th{padding:4px 9px}
+.demos{display:flex;flex-wrap:wrap;gap:6px}
+/* 표지 */
+.cover{justify-content:center;padding-bottom:80px}
+.cover h1{font-size:48px;font-weight:800;line-height:1.3}
+.cover .sub{font-size:20px;font-weight:700;margin-top:14px;color:#333}
+.cover .meta{margin-top:40px;font-size:15px;color:var(--sub);border-top:1px solid var(--line);padding-top:14px}
+/* 네비게이션 */
+.nav{position:fixed;bottom:14px;z-index:20;font-family:inherit;font-size:14px;font-weight:800;border:1px solid #222;background:#fff;color:#222;padding:8px 14px;cursor:pointer}
+.nav:hover{background:#222;color:#fff}
+#prevBtn{left:14px}#nextBtn{left:96px}
+.nav{opacity:.55}.nav:hover{opacity:1}
+#demoLayer{position:fixed;inset:0;z-index:50;background:#e9e9e9;display:none;flex-direction:column}
+#demoLayer.on{display:flex}
+#demoBar{height:46px;flex:none;display:flex;align-items:center;gap:14px;padding:0 14px;background:#fff;border-bottom:1px solid var(--line);font-size:14px}
+#demoBar b{font-weight:800}
+#demoBar .sp{margin-left:auto;color:var(--sub);font-size:13px}
+#demoClose{font-family:inherit;font-size:14px;font-weight:800;border:1px solid #222;background:#222;color:#fff;padding:6px 14px;cursor:pointer}
+#demoFrame{flex:1;width:100%;border:0;background:#dfe3e8}
+@media print{body{overflow:visible}.nav{display:none}}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="deck">
+<!-- 1 표지 -->
+<section class="slide cover">
+  <div style="display:grid;grid-template-columns:1fr 560px;gap:48px;align-items:center">
+    <div>
+      <div class="sec">창작 시스템 기획 · 블루 아카이브</div>
+      <h1>육성 지원 시스템<br>「특별 당번」</h1>
+      <div class="sub">신규 유저의 애정 학생을 첫 플레이에 잇는 임시 육성 지원</div>
+      <div class="meta">최성인 · 게임 시스템 기획</div>
+    </div>
+    <div class="shot" data-p="s02A"><span class="cap">SCR-02 특별 당번 · 임명됨</span></div>
+  </div>
+</section>
+
+<!-- 2 제안 요약 -->
+<section class="slide">
+  <div class="sec">개요</div>
+  <h2>제안 요약</h2>
+  <p class="lead">재화를 쓰지 않는 임시 지원으로 '애정 학생'과 '효율 학생' 사이의 재화 경쟁을 없앤다.</p>
+  <div class="body">
+    <table>
+      <tr><th style="width:150px">구분</th><th>내용</th></tr>
+      <tr><td><b>문제</b></td><td>신규 유저가 좋아하는 학생보다 효율 학생에 재화를 먼저 써서, 게임을 시작한 동기가 플레이와 끊긴다.</td></tr>
+      <tr><td><b>해결</b></td><td>학생 1명을 '특별 당번'으로 임명하면 레벨·신비 해방·스킬·고유무기를 지원 기준까지 임시로 끌어올린다.</td></tr>
+      <tr><td><b>경계</b></td><td>장비는 지원하지 않고 고유무기는 1성까지만 지원해 경쟁 콘텐츠를 위한 육성 동기를 남긴다.</td></tr>
+      <tr><td><b>기대 행동</b></td><td>애정 학생을 편성에 넣어 임무를 진행하고 지원 레벨로 열린 빈 장비 칸을 채우려 장비 파밍으로 넘어간다.</td></tr>
+    </table>
+    <p class="note mt">이 문서의 화면은 HTML 동작 목업입니다.<br>화면 옆 [▶ 목업에서 직접 조작] 버튼으로 해당 상태의 목업을 바로 실행할 수 있습니다.</p>
+  </div>
+</section>
+
+<!-- 3 핵심 재미 -->
+<section class="slide">
+  <div class="sec">대상 게임</div>
+  <h2>대상 게임과 핵심 재미</h2>
+  <p class="lead">특별 당번은 '애정 학생을 좋아하는 재미'가 '편성과 전투 공략의 재미'로 다시 이어지게 한다.</p>
+  <div class="body">
+    <p>블루 아카이브는 학생을 모집하고 육성해 편성하는 모바일 수집형 RPG다.<br>이번 기획은 신규 유저의 초반 진행 구간을 다룬다.</p>
+    <table>
+      <tr><th style="width:170px">핵심 재미</th><th>행동</th><th>선택·도전</th><th>피드백·보상</th><th>다음 동기</th></tr>
+      <tr><td><b>① 애정 학생과 함께하는 재미</b></td><td>좋아하는 학생을 얻는다</td><td>그 학생을 편성에 넣어 데려간다</td><td>EX 스킬 연출, 대사, 인연 랭크와 인연 스토리</td><td>그 학생을 더 보려고 다시 플레이한다</td></tr>
+      <tr><td><b>② 편성과 전투 공략의 재미</b></td><td>스테이지 상성을 확인한다</td><td>편성과 EX 사용 시점을 고른다</td><td>별 3개 클리어와 보상</td><td>다음 스테이지와 육성 목표</td></tr>
+    </table>
+    <svg class="mt" viewBox="0 0 1152 120" width="1152" height="120" aria-label="핵심 재미 연결 도식">
+      <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#222"/></marker></defs>
+      <g font-size="14" font-family="inherit" fill="#222">
+        <rect x="0" y="30" width="190" height="50" fill="#fff" stroke="#222"/><text x="95" y="60" text-anchor="middle">애정 학생을 얻는다</text>
+        <line x1="190" y1="55" x2="246" y2="55" stroke="#222" marker-end="url(#ar)"/>
+        <rect x="250" y="30" width="190" height="50" fill="#fff" stroke="#222"/><text x="345" y="60" text-anchor="middle">편성에 넣는다</text>
+        <line x1="440" y1="55" x2="636" y2="55" stroke="#F08C00" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ar)"/>
+        <text x="538" y="40" text-anchor="middle" fill="#C25E00" font-weight="800">육성 부족으로 끊김</text>
+        <text x="538" y="80" text-anchor="middle" fill="#555">특별 당번이 연결</text>
+        <rect x="640" y="30" width="230" height="50" fill="#fff" stroke="#222"/><text x="755" y="60" text-anchor="middle">② 편성·전투 공략</text>
+        <line x1="870" y1="55" x2="926" y2="55" stroke="#222" marker-end="url(#ar)"/>
+        <rect x="930" y="30" width="220" height="50" fill="#fff" stroke="#222"/><text x="1040" y="60" text-anchor="middle">연출·보상·다음 목표</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- 4 문제와 원인 -->
+<section class="slide">
+  <div class="sec">문제 정의</div>
+  <h2>문제 상황과 원인 가설</h2>
+  <p class="lead">신규 유저의 이탈 원인은 한정된 초반 재화를 두고 애정 학생과 효율 학생이 경쟁하는 구조에 있다.</p>
+  <div class="body">
+    <div class="split" style="grid-template-columns:1fr 480px">
+      <div class="col">
+        <div><div class="h3">관찰 (근거: 주변 신규 유저)</div>
+          <p>초반 임무 난이도에 막혀 진행이 멈춘다.<br>커뮤니티에서는 임무 9·11·16·17 지역이 막힘 구간으로 언급된다 <span class="note">(미검증)</span>.</p>
+          <p>공략을 따라 효율 학생부터 키우고 애정 학생은 로비에만 둔 채 흥미를 잃는다.</p></div>
+        <div><div class="h3">원인 가설</div>
+          <p>초반 재화는 한정되어 있어 애정 학생 육성과 효율 학생 육성이 같은 재화를 두고 경쟁한다.<br>신규 유저는 효율 쪽을 고르고 게임을 시작한 동기인 애정 학생이 플레이에서 빠진다.</p></div>
+      </div>
+      <svg viewBox="0 0 480 300" width="480" height="300" aria-label="재화 경쟁 도식">
+        <defs><marker id="ar2" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#222"/></marker></defs>
+        <g font-size="14" fill="#222">
+          <rect x="150" y="10" width="180" height="56" fill="#fff" stroke="#222"/><text x="240" y="44" text-anchor="middle" font-weight="800">한정된 초반 재화</text>
+          <line x1="200" y1="66" x2="110" y2="160" stroke="#222" stroke-width="2" marker-end="url(#ar2)"/>
+          <line x1="280" y1="66" x2="370" y2="160" stroke="#bbb" stroke-dasharray="5 5" marker-end="url(#ar2)"/>
+          <rect x="10" y="164" width="200" height="64" fill="#fff" stroke="#222"/><text x="110" y="192" text-anchor="middle" font-weight="800">효율 학생</text><text x="110" y="214" text-anchor="middle" fill="#555">육성 · 편성</text>
+          <rect x="270" y="164" width="200" height="64" fill="#fff" stroke="#F08C00" stroke-width="2"/><text x="370" y="192" text-anchor="middle" font-weight="800">애정 학생</text><text x="370" y="214" text-anchor="middle" fill="#555">로비에만 남음</text>
+          <text x="240" y="270" text-anchor="middle" fill="#555">시작 동기가 플레이와 끊기는 지점</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 5 목표와 범위 -->
+<section class="slide">
+  <div class="sec">문제 정의</div>
+  <h2>기획 목표와 범위</h2>
+  <p class="lead">목표는 경쟁 상위권이 아니라 신규 유저가 애정 학생과 초반 구간을 함께 진행하는 것이다.</p>
+  <div class="body">
+    <table>
+      <tr><th style="width:110px">항목</th><th>내용</th></tr>
+      <tr><td><b>목표 행동</b></td><td>초반 구간에서 애정 학생 1명을 편성에 넣어 임무를 진행하고 빈 장비 칸을 보고 장비 파밍으로 넘어간다.</td></tr>
+      <tr><td><b>유지 조건</b></td><td>직접 육성한 수치를 깎지 않는다.<br>장비를 지원하지 않고 고유무기는 1성까지만 지원해 경쟁 콘텐츠의 육성 동기를 지킨다.</td></tr>
+      <tr><td><b>제외 범위</b></td><td>수익 모델 설계, 엔드 콘텐츠 밸런스, 기존 유저 전용 규칙</td></tr>
+      <tr><td><b>부수 효과</b></td><td>기존 유저가 육성을 미뤄 둔 학생을 다시 꺼내 쓰는 폭이 넓어진다.</td></tr>
+    </table>
+    <table class="mt">
+      <tr><th style="width:290px">측정 항목 (목표 수치는 정하지 않음)</th><th>확인하려는 것</th><th style="width:170px">데이터</th></tr>
+      <tr><td>해금 후 임명률</td><td>시스템을 발견하고 쓰는가</td><td>Sup_Log REGISTER</td></tr>
+      <tr><td>임명 학생 편성 출전률</td><td>애정 학생이 실제로 전투에 나가는가</td><td>기존 전투 로그</td></tr>
+      <tr><td>임명 후 장비 파밍 스테이지 진입률</td><td>파밍 루프로 넘어가는가</td><td>기존 스테이지 로그</td></tr>
+      <tr><td>임명·미임명 유저의 D1·D7 리텐션</td><td>이탈이 줄어드는가</td><td>기존 접속 로그</td></tr>
+      <tr><td>교대권 사용 시점 분포</td><td>교대권이 초반 적응용으로 쓰이는가</td><td>Sup_Log RESET</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 6 대안 비교 -->
+<section class="slide">
+  <div class="sec">설계 선택</div>
+  <h2>대안 비교와 설계 선택</h2>
+  <p class="lead">직접 키웠다는 성취감을 포기하는 대신 애정 학생을 바로 쓰는 만족감을 선택했다.</p>
+  <div class="body">
+    <table>
+      <tr><th style="width:190px">대안</th><th>장점</th><th>한계</th><th class="c" style="width:70px">판단</th></tr>
+      <tr><td><b>조력자 기능 확장</b></td><td>기존 기능이라 구현 비용이 낮다.</td><td>내 학생이 아니어서 애정 동기를 채우지 못한다.</td><td class="c">제외</td></tr>
+      <tr><td><b>육성 재화·선택 육성권 지급</b></td><td>규칙이 단순하고 영구 성장의 성취감이 있다.</td><td>재화 경쟁이 그대로 남아 효율 학생에 쓰이기 쉽다.<br>재화 경제에 영향을 준다.</td><td class="c">제외</td></tr>
+      <tr><td><b>특별 당번 (임시 지원)</b></td><td>애정 학생 1명에게만 적용되고 재화를 쓰지 않으며, 해제하면 원래대로 돌아간다.</td><td>영구 성장의 성취감이 없다.<br>해제할 때 손실감이 생길 수 있다.</td><td class="c"><b class="pt">채택</b></td></tr>
+    </table>
+    <p class="mt">손실감은 임명·해제 확인 팝업에 '원래 능력치로 돌아간다'를 미리 적어 줄인다.</p>
+  </div>
+</section>
+
+<!-- 7 시스템 개요 -->
+<section class="slide">
+  <div class="sec">시스템</div>
+  <h2>시스템 개요</h2>
+  <p class="lead">슬롯 1개, 임시 적용, 24시간 쿨타임으로 '단 한 명을 신중히 고르는 경험'을 만든다.</p>
+  <div class="body">
+    <div class="split" style="grid-template-columns:1fr 330px">
+      <table>
+        <tr><th style="width:140px">항목</th><th>규칙</th></tr>
+        <tr><td><b>해금</b></td><td>임무 8-5 클리어</td></tr>
+        <tr><td><b>진입</b></td><td>로비 [학생] → 학생 메뉴 선택 → [특별 당번]</td></tr>
+        <tr><td><b>슬롯</b></td><td>계정당 1개</td></tr>
+        <tr><td><b>지원 항목</b></td><td>레벨(계정 레벨), 신비 해방 5성, 스킬 5/10/10/10, 고유무기 1성 Lv.30</td></tr>
+        <tr><td><b>미지원</b></td><td>장비, 인연 랭크, 능력 개방</td></tr>
+        <tr><td><b>적용 범위</b></td><td>전술 대항전(PvP)을 뺀 전체 콘텐츠</td></tr>
+        <tr><td><b>해제</b></td><td>즉시 원래 능력치.<br>편성 유지.<br>24시간 동안 새 학생 임명 불가</td></tr>
+        <tr><td><b>당번 즉시 교대권</b></td><td>첫 임명 보상 5개 (가정값).<br>쿨타임을 즉시 끝낸다</td></tr>
+      </table>
+      <div class="col">
+        <div class="h3">지원 전후 (학생 A, 계정 Lv.35 가정)</div>
+        <table>
+          <tr><th>항목</th><th class="c">원본</th><th class="c">지원 적용</th></tr>
+          <tr><td>레벨</td><td class="c">Lv.12</td><td class="c"><b>Lv.35</b></td></tr>
+          <tr><td>신비 해방</td><td class="c">★3</td><td class="c"><b>★5</b></td></tr>
+          <tr><td>스킬</td><td class="c">2/4/3/1</td><td class="c"><b>5/10/10/10</b></td></tr>
+          <tr><td>고유무기</td><td class="c">없음</td><td class="c"><b>★1 Lv.30</b></td></tr>
+          <tr><td>장비</td><td class="c">T1/T1/-</td><td class="c">변화 없음</td></tr>
+        </table>
+        <p class="note">규칙 상세: R-01~R-11</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 플레이 흐름 -->
+<section class="slide">
+  <div class="sec">시스템</div>
+  <h2>플레이 흐름</h2>
+  <p class="lead">해금부터 첫 임명까지 강제 이동 없이 자연스럽게 이어지게 한다.</p>
+  <div class="body">
+    <div class="h3">첫 이용</div>
+    <div class="flow"><span>임무 8-5 클리어</span><i>→</i><span>로비 복귀: [학생] 아이콘 잠금 해제 연출</span><i>→</i><span>해금 안내 팝업 1회</span><i>→</i><span>[학생] → [특별 당번]</span><i>→</i><span>학생 선택</span><i>→</i><span>임명 확인</span><i>→</i><span>첫 임명 보상 (교대권 5개)</span><i>→</i><span>임명 학생과 임무 진행</span><i>→</i><span>지원 레벨로 열린 장비 칸 확인</span><i>→</i><span><b>장비 파밍</b></span></div>
+    <div class="h3 mt">필요할 때</div>
+    <div class="flow"><span>해제</span><i>→</i><span>24시간 대기 또는 교대권 1개 사용</span><i>→</i><span>다른 학생 임명</span></div>
+    <div class="split mt" style="grid-template-columns:1fr 1fr 1fr;height:auto;gap:14px">
+      <div class="shot" data-p="menuHL"><span class="cap">SCR-01b · 해금 직후</span></div>
+      <div class="shot" data-p="s03sel"><span class="cap">SCR-03 · 학생 선택</span></div>
+      <div class="shot" data-p="s02A"><span class="cap">SCR-02 · 임명됨</span></div>
+    </div>
+    <div class="demos mt"><button class="demo" data-scn="0">S1 해금 → 첫 임명 시연</button></div>
+  </div>
+</section>
+
+<!-- 9 규칙 ① -->
+<section class="slide">
+  <div class="sec">핵심 규칙</div>
+  <h2>핵심 규칙 ① 해금·안내·슬롯</h2>
+  <p class="lead">해금은 첫 막힘 구간 바로 앞에, 안내는 강제 없이 둔다.</p>
+  <div class="body">
+    <table>
+      <tr><th style="width:56px">ID</th><th style="width:230px">규칙</th><th>선정 이유</th><th>유도 행동</th><th>예상 부작용</th></tr>
+      <tr><td>R-01</td><td>임무 8-5 클리어 시 해금</td><td>추가 모집으로 애정 학생을 얻을 시간을 주고 첫 막힘 구간(임무 9) 직전에 연다.</td><td>막히기 전에 애정 학생을 임명한다.</td><td>8-5 이전에 이탈하는 유저는 대상에서 빠진다.</td></tr>
+      <tr><td>R-02</td><td>해금 후 로비 첫 진입 시 아이콘 연출과 안내 팝업 1회.<br>강조 표시는 특별 당번 첫 진입까지 유지</td><td>이 시스템의 핵심이 '스스로 고른 학생'이라 강제 이동을 두지 않는다.</td><td>원하는 때 직접 들어와 임명한다.</td><td>안내를 닫고 잊는 유저가 생긴다.<br>임명률로 확인한다.</td></tr>
+      <tr><td>R-03</td><td>슬롯은 계정당 1개</td><td>만능 도구가 되는 것을 막고 단 한 명을 고르게 한다.</td><td>가장 애정이 가는 학생을 고민해 고른다.</td><td>여러 학생을 쓰고 싶은 유저의 불만</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 10 규칙 ② -->
+<section class="slide">
+  <div class="sec">핵심 규칙</div>
+  <h2>핵심 규칙 ② 지원 계산</h2>
+  <p class="lead">원본은 수정하지 않은 채 화면과 전투에 쓰는 '유효 스펙'만 그때그때 계산한다.</p>
+  <div class="body">
+    <table>
+      <tr><th style="width:56px">ID</th><th style="width:240px">규칙</th><th>선정 이유</th><th>유도 행동</th><th>예상 부작용</th></tr>
+      <tr><td>R-04</td><td>항목마다 유효값 = max(원본, 지원 기준).<br>레벨은 계정 레벨로 실시간 동기화.<br>고유무기는 (성급, 레벨)을 한 묶음으로 비교</td><td>직접 키운 학생을 깎지 않는다.<br>계정이 성장하면 당번도 함께 성장한다.</td><td>계정 레벨을 올리며 당번과 계속 동행한다.</td><td>수치를 읽는 곳이 계산을 거치지 않으면 표시가 어긋난다.<br>읽기 경로를 계산 함수 하나로 통일한다.</td></tr>
+      <tr><td>R-05</td><td>전술 대항전(PvP)에서는 원본 스펙으로 출전</td><td>상대 유저가 있는 콘텐츠의 공정성.<br>방어 편성 예외 처리를 없앤다.</td><td>PvP에서도 애정 학생을 계속 쓴다.</td><td>PvP에서 약해 보인다.<br>'지원 미적용' 라벨로 알린다.</td></tr>
+      <tr><td>R-10</td><td>능력 개방 조건(5성·고유무기 1성 이상·Lv.90)은 지원 수치로 충족할 수 없다</td><td>계정 Lv.90 유저가 임명만으로 조건을 채우는 것을 막는다.</td><td>능력 개방은 직접 육성으로 진행한다.</td><td>없음</td></tr>
+    </table>
+    <p class="mt"><b>원본을 덮어쓰지 않는 이유</b> 백업 후 덮어쓰고 해제할 때 복구하는 방식은 쓰기가 여러 번 일어나고, 중간에 연결이 끊기면 원본과 백업이 어긋날 위험이 있다.<br>유효 스펙 계산은 학생 1명의 정수 7~8개를 비교하는 수준이라 로딩 부담이 작고 해제는 슬롯 기록을 지우는 것으로 끝난다. <span class="note">(실제 블루 아카이브 서버 구조는 미확인)</span></p>
+  </div>
+</section>
+
+<!-- 11 계산 예시 -->
+<section class="slide">
+  <div class="sec">핵심 규칙</div>
+  <h2>지원 수치와 계산 예시</h2>
+  <p class="lead">같은 규칙에서 학생마다 바뀌는 항목이 다르고 바뀐 항목만 강조한다.</p>
+  <div class="body">
+    <div class="split" style="grid-template-columns:1fr 390px">
+      <div class="col">
+      <table>
+        <tr><th>학생 (계정 Lv.35 가정)</th><th class="c">원본</th><th class="c">유효</th></tr>
+        <tr><td>A 레벨 / 신비 해방</td><td class="c">Lv.12 / ★3</td><td class="c"><b>Lv.35 / ★5</b></td></tr>
+        <tr><td>A 스킬 EX/기본/강화/서브</td><td class="c">2/4/3/1</td><td class="c"><b>5/10/10/10</b></td></tr>
+        <tr><td>A 고유무기</td><td class="c">없음</td><td class="c"><b>★1 Lv.30</b></td></tr>
+        <tr><td>B 스킬 (기본 스킬만 유지)</td><td class="c">3/10/7/5</td><td class="c"><b>5</b>/10/<b>10</b>/<b>10</b></td></tr>
+        <tr><td>C 고유무기 (★2 &gt; ★1, 원본 유지)</td><td class="c">★2 Lv.20</td><td class="c">★2 Lv.20</td></tr>
+      </table>
+      <div class="col" style="gap:8px">
+        <p>학생 C처럼 바뀌는 항목이 하나도 없으면 임명 확인 팝업에 경고 문구를 띄우되 임명은 허용한다 (R-11).</p>
+        <p class="note">고유무기를 성급과 레벨로 따로 비교하면 원본 ★2 Lv.20과 지원 ★1 Lv.30이 둘 다 아닌 '★2 Lv.30'으로 섞인다.<br>묶음 비교로 이를 막는다.</p>
+        <div class="demos"><button class="demo" data-scn="2">S3 학생 B 재임명</button><button class="demo" data-scn="10">S11 학생 C 경고</button></div>
+      </div>
+      </div>
+      <div class="col" style="gap:10px">
+      <div class="shot" data-p="s02A"><span class="cap">학생 A · 전 항목 지원</span></div>
+      <div class="shot" data-p="s02B"><span class="cap">학생 B · 기본 스킬만 원본 유지</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 규칙 ③-a -->
+<section class="slide">
+  <div class="sec">핵심 규칙</div>
+  <h2>핵심 규칙 ③ 육성 잠금·장비</h2>
+  <p class="lead">지원받는 동안 직접 육성은 잠그고 장비만 열어 둬 파밍으로 이어지게 한다.</p>
+  <div class="body">
+    <table>
+      <tr><th style="width:56px">ID</th><th style="width:290px">규칙</th><th>선정 이유</th><th>유도 행동</th><th>예상 부작용</th></tr>
+      <tr><td>R-06</td><td>임명 중 레벨 업·신비 해방·스킬 성장·무기 성장·능력 개방을 잠근다.<br>장비 성장은 열어 둔다</td><td>지원 수치에 가려 보이지 않는 투자를 막는다.</td><td>직접 키우려면 해제를 선택한다.</td><td>잠긴 버튼에 대한 문의.<br>터치하면 안내 문구를 띄운다.</td></tr>
+      <tr><td>R-07</td><td>장비 칸 해금(Lv.1/10/20)은 유효 레벨 기준.<br>해제 후 다시 잠기는 칸의 장비는 장착 상태를 유지하고, 원본 레벨이 해금 레벨에 도달할 때까지 효과만 미적용</td><td>블루 아카이브는 장비를 해제할 수 없다.<br>장비를 잃지 않으면서 칸 해금으로 파밍 목표를 보여 준다.</td><td>열린 빈 칸을 채우려 장비 파밍에 들어간다.</td><td>해제 후 효과가 꺼진 장비를 손해로 느낄 수 있다.<br>해제 팝업에서 미리 알린다.</td></tr>
+    </table>
+    <p class="note mt">장비 칸 해금 레벨(1/10/20)은 인게임 학생 정보 화면 관찰 기준이다.</p>
+    <div class="demos mt"><button class="demo" data-scn="11">S12 지원 해금 장비 칸 → 해제</button></div>
+  </div>
+</section>
+
+<!-- 13 규칙 ③-b -->
+<section class="slide">
+  <div class="sec">핵심 규칙</div>
+  <h2>핵심 규칙 ④ 해제·교대권·경고</h2>
+  <p class="lead">해제 후 24시간 쿨타임으로 무비용 교체를 막고 교대권으로 초반 실수를 구제한다.</p>
+  <div class="body">
+    <table>
+      <tr><th style="width:56px">ID</th><th style="width:290px">규칙</th><th>선정 이유</th><th>유도 행동</th><th>예상 부작용</th></tr>
+      <tr><td>R-08</td><td>해제 즉시 원래 능력치로 돌아가고 편성은 유지.<br>이후 24시간 임명 불가 (예외 없음)</td><td>콘텐츠마다 학생을 갈아끼우는 무비용 회전을 막는다.</td><td>임명을 신중히 결정한다.</td><td>초반에 잘못 고른 유저의 불만.<br>R-09로 대응한다.</td></tr>
+      <tr><td>R-09</td><td>당번 즉시 교대권: 첫 임명 시 5개 (가정값), 만료 없음, 판매·추가 획득 없음.<br>쿨타임 중 1개를 쓰면 즉시 빈 슬롯</td><td>초반 실수를 구제하고 막힘 구간마다 상성에 맞는 학생으로 바꿔 보게 한다.</td><td>상성을 보고 편성하는 재미(②)를 익힌다.</td><td>기존 유저가 교체 도구로 쓴다.<br>계정당 5회로 영향이 제한된다.</td></tr>
+      <tr><td>R-11</td><td>바뀌는 항목이 없는 학생도 임명 허용, 경고 문구 표시</td><td>강하지 않아도 애정 학생을 세우고 싶은 선택을 막지 않는다.</td><td>알고 고른다.</td><td>없음</td></tr>
+    </table>
+    <div class="demos mt"><button class="demo" data-scn="3">S4 쿨타임 만료</button><button class="demo" data-scn="4">S5 교대권 0개</button></div>
+  </div>
+</section>
+
+<!-- 14 상태 전이 -->
+<section class="slide">
+  <div class="sec">핵심 규칙</div>
+  <h2>슬롯 상태 전이</h2>
+  <p class="lead">네 가지 상태와 다섯 가지 전이로 모든 진입 분기를 설명한다.</p>
+  <div class="body">
+    <div class="split" style="grid-template-columns:520px 1fr">
+      <svg viewBox="0 0 520 300" width="520" height="300" aria-label="슬롯 상태 전이도">
+        <defs><marker id="ar3" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#222"/></marker></defs>
+        <g font-size="14" fill="#222">
+          <rect x="10" y="120" width="110" height="50" fill="#f2f2f2" stroke="#222"/><text x="65" y="150" text-anchor="middle" font-weight="800">잠김</text>
+          <rect x="200" y="20" width="120" height="50" fill="#fff" stroke="#222"/><text x="260" y="50" text-anchor="middle" font-weight="800">빈 슬롯</text>
+          <rect x="390" y="120" width="120" height="50" fill="#fff" stroke="#F08C00" stroke-width="2"/><text x="450" y="150" text-anchor="middle" font-weight="800">임명됨</text>
+          <rect x="200" y="230" width="120" height="50" fill="#fff" stroke="#222"/><text x="260" y="260" text-anchor="middle" font-weight="800">쿨타임</text>
+          <line x1="120" y1="135" x2="198" y2="60" stroke="#222" marker-end="url(#ar3)"/><text x="120" y="88" font-size="12" fill="#555">8-5 클리어</text>
+          <line x1="320" y1="55" x2="420" y2="118" stroke="#222" marker-end="url(#ar3)"/><text x="384" y="74" font-size="12" fill="#555">임명</text>
+          <line x1="420" y1="172" x2="322" y2="245" stroke="#222" marker-end="url(#ar3)"/><text x="384" y="226" font-size="12" fill="#555">해제</text>
+          <line x1="240" y1="228" x2="240" y2="72" stroke="#222" marker-end="url(#ar3)"/><text x="160" y="150" font-size="12" fill="#555">시간 만료</text>
+          <line x1="280" y1="228" x2="280" y2="72" stroke="#222" stroke-dasharray="5 4" marker-end="url(#ar3)"/><text x="288" y="150" font-size="12" fill="#555">교대권</text>
+        </g>
+      </svg>
+      <div class="col">
+        <table>
+          <tr><th style="width:70px">상태</th><th>진입 조건</th><th>가능한 행동</th></tr>
+          <tr><td>잠김</td><td>8-5 미클리어</td><td>카드 터치 시 해금 조건 안내</td></tr>
+          <tr><td>빈 슬롯</td><td>해금됨, 임명 학생 없음, 쿨타임 아님</td><td>임명</td></tr>
+          <tr><td>임명됨</td><td>임명 학생 있음</td><td>해제</td></tr>
+          <tr><td>쿨타임</td><td>임명 학생 없음, 종료 시각이 남음</td><td>대기, 교대권 사용</td></tr>
+        </table>
+        <p>쿨타임 만료는 저장 작업이 아니라 판정이다. <code>cooldown_end_at</code>이 서버 현재 시각보다 뒤면 쿨타임으로 본다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 화면 목록 -->
+<section class="slide">
+  <div class="sec">화면 설계</div>
+  <h2>화면 목록과 이동 구조</h2>
+  <p class="lead">신규 화면은 SCR-02 하나로 두고 나머지는 기존 화면 재사용과 팝업으로 처리한다.</p>
+  <div class="body">
+    <div class="split" style="grid-template-columns:1fr 470px">
+      <table>
+        <tr><th style="width:96px">ID</th><th style="width:130px">이름</th><th>구분</th></tr>
+        <tr><td>SCR-01</td><td>로비</td><td>기존 수정: [학생] 아이콘 해금 연출·강조</td></tr>
+        <tr><td>SCR-01b</td><td>학생 메뉴 선택</td><td>신규 오버레이 (소셜 메뉴 패턴 재사용)</td></tr>
+        <tr><td>SCR-02</td><td>특별 당번</td><td>신규 (빈 슬롯·임명됨·쿨타임)</td></tr>
+        <tr><td>SCR-03</td><td>학생 선택</td><td>기존 학생 리스트 재사용</td></tr>
+        <tr><td>SCR-E1</td><td>학생 리스트</td><td>기존 수정: 당번 표시</td></tr>
+        <tr><td>SCR-E2</td><td>학생 정보</td><td>기존 수정: 변경 수치 강조, 육성 잠금, 장비 칸</td></tr>
+        <tr><td>SCR-E3</td><td>편성</td><td>기존 수정: 당번 표시, PvP '지원 미적용'</td></tr>
+        <tr><td>POP-01~05</td><td>팝업 5종</td><td>해금 안내, 임명 확인, 첫 임명 보상, 해제 확인, 초기화 확인</td></tr>
+        <tr><td>TST-01·02</td><td>토스트 2종</td><td>잠김 안내, 오류 안내</td></tr>
+      </table>
+      <svg viewBox="0 0 470 330" width="470" height="330" aria-label="화면 이동 구조">
+        <defs><marker id="ar4" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#222"/></marker></defs>
+        <g font-size="13" fill="#222">
+          <rect x="10" y="10" width="110" height="40" fill="#fff" stroke="#222"/><text x="65" y="35" text-anchor="middle">SCR-01 로비</text>
+          <rect x="180" y="10" width="140" height="40" fill="#fff" stroke="#222"/><text x="250" y="35" text-anchor="middle">SCR-01b 메뉴</text>
+          <rect x="180" y="110" width="140" height="44" fill="#fff" stroke="#F08C00" stroke-width="2"/><text x="250" y="137" text-anchor="middle" font-weight="800">SCR-02 특별 당번</text>
+          <rect x="360" y="110" width="100" height="44" fill="#fff" stroke="#222"/><text x="410" y="137" text-anchor="middle">SCR-03</text>
+          <rect x="360" y="200" width="100" height="40" fill="#fff" stroke="#222"/><text x="410" y="225" text-anchor="middle">POP-02·03</text>
+          <rect x="180" y="210" width="140" height="40" fill="#fff" stroke="#222"/><text x="250" y="235" text-anchor="middle">POP-04·05</text>
+          <rect x="10" y="110" width="110" height="44" fill="#fff" stroke="#222"/><text x="65" y="137" text-anchor="middle">SCR-E1·E3</text>
+          <rect x="10" y="280" width="310" height="40" fill="#fff" stroke="#222"/><text x="165" y="305" text-anchor="middle">SCR-E2 학생 정보</text>
+          <line x1="120" y1="30" x2="178" y2="30" stroke="#222" marker-end="url(#ar4)"/>
+          <line x1="250" y1="50" x2="250" y2="108" stroke="#222" marker-end="url(#ar4)"/>
+          <line x1="200" y1="50" x2="90" y2="108" stroke="#222" marker-end="url(#ar4)"/>
+          <line x1="320" y1="132" x2="358" y2="132" stroke="#222" marker-end="url(#ar4)"/>
+          <line x1="410" y1="154" x2="410" y2="198" stroke="#222" marker-end="url(#ar4)"/>
+          <line x1="360" y1="220" x2="322" y2="150" stroke="#222" marker-end="url(#ar4)"/>
+          <line x1="250" y1="154" x2="250" y2="208" stroke="#222" marker-end="url(#ar4)"/>
+          <line x1="65" y1="154" x2="65" y2="278" stroke="#222" marker-end="url(#ar4)"/>
+          <line x1="210" y1="154" x2="160" y2="278" stroke="#222" stroke-dasharray="4 4" marker-end="url(#ar4)"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 16 SCR-01b -->
+<section class="slide">
+  <div class="sec">화면 명세 · SCR-01b</div>
+  <h2>학생 메뉴 선택</h2>
+  <p class="lead">학생 목록과 특별 당번을 같은 계층에 두어 로비에서 특별 당번으로 바로 들어가는 느낌을 준다.</p>
+  <div class="body">
+    <div class="split" style="grid-template-columns:560px 1fr">
+      <div class="col">
+        <div class="shot" data-p="menuLocked" data-mk="272,300,1;700,300,2;640,650,3"><span class="cap">8-5 클리어 전</span></div>
+        <div class="shot" data-p="menuHL" style="width:240px"><span class="cap">해금 직후 강조</span></div>
+      </div>
+      <div class="col">
+        <table>
+          <tr><th style="width:110px">항목</th><th>내용</th></tr>
+          <tr><td>필요성</td><td>하단 메뉴 바에 아이콘을 늘리지 않고 특별 당번을 로비 진입 경로에 노출한다.</td></tr>
+          <tr><td>진입 / 종료</td><td>로비 [학생] / 배경 터치 시 로비</td></tr>
+          <tr><td>레이아웃</td><td>기존 소셜 메뉴와 같은 오버레이.<br>왼쪽 학생 목록, 오른쪽 특별 당번</td></tr>
+        </table>
+        <table>
+          <tr><th style="width:40px">#</th><th>요소와 동작</th></tr>
+          <tr><td class="c"><span class="mkn">1</span></td><td><b>E01b-1 학생 목록</b> 터치 → SCR-E1.<br>왼쪽에 고정해 습관적인 터치 위치를 유지한다.</td></tr>
+          <tr><td class="c"><span class="mkn">2</span></td><td><b>E01b-2 특별 당번</b> 잠김: 자물쇠, 터치 시 TST-01.<br>해금 후 첫 진입: 잠금 해제 연출.<br>강조: 주황 테두리와 NEW.<br>설명 줄에 현재 상태(임명 중 / 임명 대기 시간)를 표시한다.</td></tr>
+          <tr><td class="c"><span class="mkn">3</span></td><td><b>E01b-3 배경</b> 터치 → 오버레이 닫기</td></tr>
+        </table>
+        <p class="note">포기한 장점: 학생 목록 진입이 1탭 늘어난다.<br>특별 당번의 발견성과 로비 구성의 통일성을 택했다.</p>
+        <div class="demos"><button class="demo" data-p="menuLocked">이 상태로 시연</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 SCR-02 레이아웃 -->
+<section class="slide">
+  <div class="sec">화면 명세 · SCR-02</div>
+  <h2>특별 당번 ① 레이아웃</h2>
+  <p class="lead">학생이 주인공이므로 왼쪽 55%를 학생에게 주고 행동 버튼은 상태와 관계없이 같은 위치에 둔다.</p>
+  <div class="body">
+    <div class="split" style="grid-template-columns:640px 1fr">
+      <div class="col"><div class="shot" data-p="s02A" data-mk="300,25,1;366,300,2;716,300,3;1050,558,4;714,628,5"><span class="cap">SCR-02 · 임명됨</span></div>
+        <div class="demos"><button class="demo" data-p="s02A">이 상태로 시연</button></div></div>
+      <table style="align-self:start">
+        <tr><th style="width:40px">#</th><th>영역</th><th>위치·내용</th></tr>
+        <tr><td class="c"><span class="mkn">1</span></td><td>E02-1 상단 바</td><td>뒤로 가기, 제목, 재화, 설정, 홈 (기존 공통 바)</td></tr>
+        <tr><td class="c"><span class="mkn">2</span></td><td>E02-2 학생 영역</td><td>왼쪽 55%.<br>빈 슬롯 / SD 모델과 이름판 / 쿨타임 타이머</td></tr>
+        <tr><td class="c"><span class="mkn">3</span></td><td>E02-3 지원 항목</td><td>레벨·신비 해방, 스킬 4종, 고유무기 블록.<br>바뀐 블록만 주황 테두리와 ✓</td></tr>
+        <tr><td class="c"><span class="mkn">4</span></td><td>E02-5 교대권</td><td>당번 즉시 교대권 보유 수량</td></tr>
+        <tr><td class="c"><span class="mkn">5</span></td><td>E02-4 행동 버튼</td><td>상태별 버튼 1개.<br>모든 상태에서 같은 위치</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 18 SCR-02 상태 -->
+<section class="slide">
+  <div class="sec">화면 명세 · SCR-02</div>
+  <h2>특별 당번 ② 상태별 동작</h2>
+  <p class="lead">상태마다 할 수 있는 행동을 하나로 줄여 오조작을 막는다.</p>
+  <div class="body">
+    <div class="split" style="grid-template-columns:1fr 1fr 1fr;height:auto;gap:14px">
+      <div class="shot" data-p="s02E"><span class="cap">빈 슬롯</span></div>
+      <div class="shot" data-p="s02A"><span class="cap">임명됨</span></div>
+      <div class="shot" data-p="s02C"><span class="cap">쿨타임</span></div>
+    </div>
+    <table class="mt">
+      <tr><th style="width:70px">상태</th><th>학생 영역</th><th>지원 항목</th><th>행동 버튼</th></tr>
+      <tr><td>빈 슬롯</td><td>점선 원과 '+'.<br>터치 → SCR-03</td><td>임명 시 적용 기준</td><td>[임명] → SCR-03</td></tr>
+      <tr><td>임명됨</td><td>SD 모델, 주황 이름판, 당번 뱃지.<br>터치 → SCR-E2</td><td>유효값.<br>바뀐 블록만 주황</td><td>[해제] → POP-04</td></tr>
+      <tr><td>쿨타임</td><td>흑백과 HH:MM:SS 타이머.<br>터치 반응 없음</td><td>전체 흐리게</td><td>[초기화] (보유 0이면 비활성) / 00:00:00이면 [임명]</td></tr>
+    </table>
+    <p class="note mt">기존 초안의 '일러스트 터치 = 해제'는 넓은 영역의 오조작 위험이 커서 '일러스트 터치 = 학생 정보, 해제 = 버튼'으로 바꿨다.</p>
+  </div>
+</section>
+
+<!-- 19 SCR-03 / E1 -->
+<section class="slide">
+  <div class="sec">화면 명세 · SCR-03 · SCR-E1</div>
+  <h2>학생 선택 · 학생 리스트</h2>
+  <p class="lead">기존 학생 리스트를 재사용해 새로 배울 화면을 만들지 않는다.</p>
+  <div class="body">
+    <div class="split" style="grid-template-columns:560px 1fr">
+      <div class="col">
+        <div class="shot" data-p="s03sel" data-mk="610,92,1;1000,92,2;1135,230,3;1120,662,4"><span class="cap">SCR-03 · 학생 A 선택</span></div>
+        <div class="shot" data-p="e1" style="width:240px" data-mk="136,230,5"><span class="cap">SCR-E1</span></div>
+      </div>
+      <div class="col">
+        <table>
+          <tr><th style="width:40px">#</th><th>요소와 동작</th></tr>
+          <tr><td class="c"><span class="mkn">1</span></td><td><b>탭</b> All / STRIKER / SPECIAL.<br>기본 All</td></tr>
+          <tr><td class="c"><span class="mkn">2</span></td><td><b>정렬</b> 레벨 높은 순 (당번은 유효 레벨 기준)</td></tr>
+          <tr><td class="c"><span class="mkn">3</span></td><td><b>카드</b> 터치 → 파란 테두리와 체크.<br>1명만 선택</td></tr>
+          <tr><td class="c"><span class="mkn">4</span></td><td><b>하단</b> 안내 문구, [취소] → SCR-02, [선택완료] → POP-02.<br>선택 전 비활성</td></tr>
+          <tr><td class="c"><span class="mkn">5</span></td><td><b>당번 카드 (SCR-E1)</b> 주황 테두리, 당번 뱃지, 주황 Lv.<br>터치 → SCR-E2</td></tr>
+        </table>
+        <p class="note">카드의 Lv 표시는 인게임 카드에 없는 요소다.<br>당번 학생의 레벨 변화를 보여 주려고 추가했다.</p>
+        <div class="demos"><button class="demo" data-p="s03sel">학생 선택 시연</button><button class="demo" data-p="e1">학생 리스트 시연</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 20 SCR-E2 -->
+<section class="slide">
+  <div class="sec">화면 명세 · SCR-E2</div>
+  <h2>학생 정보</h2>
+  <p class="lead">원본 수치는 숨기고 바뀐 수치만 색과 모양으로 구분한다.</p>
+  <div class="body">
+    <div class="split" style="grid-template-columns:560px 1fr">
+      <div class="col">
+        <div class="shot" data-p="e2A" data-mk="268,562,1;14,633,2;1020,166,3;1215,330,4;648,590,5;62,418,6"><span class="cap">학생 A · 임명 중</span></div>
+        <div class="shot" data-p="e2After" style="width:240px"><span class="cap">해제 후 장비 칸</span></div>
+      </div>
+      <div class="col">
+        <table>
+          <tr><th style="width:40px">#</th><th>요소와 동작</th></tr>
+          <tr><td class="c"><span class="mkn">1</span></td><td><b>당번 표시</b> '셀렉트' 자리에 "당번 · 특별 당번 지원 적용 중"</td></tr>
+          <tr><td class="c"><span class="mkn">2</span></td><td><b>바뀐 수치</b> 주황 + ▲. 터치 → "원래 수치: Lv.12" 툴팁, 다른 곳 터치 시 닫힘</td></tr>
+          <tr><td class="c"><span class="mkn">3</span></td><td><b>성장 탭</b> [레벨 업]·[신비 해방] 잠금.<br>터치 → SUP_GROWTH_LOCKED</td></tr>
+          <tr><td class="c"><span class="mkn">4</span></td><td><b>성장 버튼</b> 스킬·무기 성장, 능력 개방 잠금.<br>장비 성장은 열림</td></tr>
+          <tr><td class="c"><span class="mkn">5</span></td><td><b>장비 칸</b> 지원 레벨로 열린 칸에 '지원 해금'.<br>해제 후에는 "Lv.20 · 효과 미적용"으로 장착 유지</td></tr>
+          <tr><td class="c"><span class="mkn">6</span></td><td><b>좌우 화살표</b> 레벨 순서로 이전·다음 학생</td></tr>
+        </table>
+        <p class="note">색만으로 구분하지 않고 ▲ 모양을 함께 두어 색 구분이 어려운 유저도 알아볼 수 있게 했다.</p>
+        <div class="demos"><button class="demo" data-scn="1">S2 학생 정보 시연</button><button class="demo" data-scn="11">S12 장비 칸 시연</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 21 SCR-E3 -->
+<section class="slide">
+  <div class="sec">화면 명세 · SCR-E3</div>
+  <h2>편성</h2>
+  <p class="lead">편성은 그대로 두고 표시만 바꿔 애정 학생을 쓰지 못하는 상황을 만들지 않는다.</p>
+  <div class="body">
+    <div class="split" style="grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-content:start;gap:14px 28px;height:auto">
+      <div class="shot" data-p="e3" data-mk="222,548,1" style="width:440px;justify-self:end"><span class="cap">1부대</span></div>
+      <div class="shot" data-p="e3pvp" data-mk="222,612,2;182,412,3" style="width:440px"><span class="cap">전술 대항전 (목업 확인용 탭)</span></div>
+      <table style="grid-column:1/3">
+        <tr><th style="width:40px">#</th><th style="width:150px">상황</th><th>표시</th></tr>
+        <tr><td class="c"><span class="mkn">1</span></td><td>일반 편성</td><td>당번 학생 이름판에 주황 테두리, 주황 성급·Lv, 당번 뱃지</td></tr>
+        <tr><td class="c"><span class="mkn">2</span></td><td>전술 대항전</td><td>원본 Lv·성급, 당번 + '지원 미적용' 라벨.<br>해제해도 편성은 유지되고 다음 전투부터 원본 스펙</td></tr>
+        <tr><td class="c"><span class="mkn">3</span></td><td>목업 탭</td><td>확인용으로 추가한 탭.<br>실제 게임에서는 전술 대항전 메뉴 안에 있다</td></tr>
+      </table>
+    </div>
+    <div class="demos mt"><button class="demo" data-scn="9">S10 편성 시연</button></div>
+  </div>
+</section>
+
+<!-- 22 팝업 -->
+<section class="slide">
+  <div class="sec">화면 명세 · POP</div>
+  <h2>팝업 명세</h2>
+  <p class="lead">되돌리기 어려운 행동마다 결과를 미리 알리는 확인 단계를 둔다.</p>
+  <div class="body">
+    <div class="split" style="grid-template-columns:1fr 400px">
+      <table style="align-self:start">
+        <tr><th style="width:120px">ID</th><th>내용</th><th style="width:210px">버튼</th></tr>
+        <tr><td>POP-01 해금 안내</td><td>SUP_UNLOCK_DESC, SUP_UNLOCK_WHERE</td><td>[확인] → 로비, 강조 유지</td></tr>
+        <tr><td>POP-02 임명 확인</td><td>학생 이름, (해당 시) SUP_NO_CHANGE_WARN, SUP_REGISTER_CONFIRM</td><td>[취소] → SCR-03, 선택 유지<br>[확인] → 처리</td></tr>
+        <tr><td>POP-03 첫 임명 보상</td><td>교대권 ×5, SUP_FIRST_REWARD</td><td>[확인] → SCR-02</td></tr>
+        <tr><td>POP-04 해제 확인</td><td>학생 이름, (해당 시) SUP_RELEASE_EQUIP_WARN, SUP_RELEASE_CONFIRM</td><td>[취소] → SCR-02<br>[확인] → 처리</td></tr>
+        <tr><td>POP-05 초기화 확인</td><td>SUP_RESET_CONFIRM (보유 수량)</td><td>[취소] → SCR-02<br>[확인] → 처리</td></tr>
+      </table>
+      <div class="col"><div class="shot" data-p="pop02"><span class="cap">POP-02 임명 확인</span></div>
+        <div class="demos"><button class="demo" data-p="pop02">이 상태로 시연</button></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 23 처리 순서 -->
+<section class="slide">
+  <div class="sec">상호작용</div>
+  <h2>확인 처리 순서</h2>
+  <p class="lead">모든 확정 행동은 같은 처리 순서를 따르며 판단 기준은 항상 서버 기록이다.</p>
+  <div class="body">
+    <div class="flow"><span>[확인] 터치</span><i>→</i><span>[확인]·[취소]를 '처리 중'으로 잠금</span><i>→</i><span>서버 조건 재검사</span><i>→</i><span>데이터 반영</span><i>→</i><span>Sup_Log 기록</span><i>→</i><span>팝업 닫기</span><i>→</i><span>SCR-02 갱신 (첫 임명이면 POP-03)</span></div>
+    <table class="mt">
+      <tr><th style="width:80px">행동</th><th>조건 재검사</th><th>데이터 반영</th></tr>
+      <tr><td>임명</td><td>해금, 빈 슬롯, 쿨타임 아님, 학생 보유</td><td>student_id 기록.<br>첫 임명이면 같은 처리 안에서 교대권 +5, 보상 플래그</td></tr>
+      <tr><td>해제</td><td>임명 상태</td><td>student_id 비움, cooldown_end_at = 현재 + 24시간.<br>장비는 변경 없음</td></tr>
+      <tr><td>초기화</td><td>쿨타임 중, 교대권 1개 이상</td><td>교대권 −1, cooldown_end_at 비움</td></tr>
+    </table>
+    <p class="mt">검사에 실패하면 팝업을 닫고 TST-02로 오류 문구를 띄운 뒤 상태를 다시 불러온다.</p>
+  </div>
+</section>
+
+<!-- 24 예외 ① -->
+<section class="slide">
+  <div class="sec">예외 처리</div>
+  <h2>예외 처리 ① 입력·통신·시간</h2>
+  <p class="lead">서버 기록을 기준으로 삼고 한 번의 처리로 묶어 부분 반영과 중복 지급을 막는다.</p>
+  <div class="body">
+    <table>
+      <tr><th style="width:60px">ID</th><th style="width:190px">발생 조건</th><th>처리 규칙</th><th style="width:220px">사용자 피드백</th><th style="width:150px">데이터 결과</th></tr>
+      <tr><td>EX-01</td><td>[확인] 연속 클릭</td><td>클라이언트 잠금.<br>서버는 요청마다 재검사하고 조건이 맞지 않는 요청은 무시</td><td>'처리 중' 표시</td><td>1회만 반영</td></tr>
+      <tr><td>EX-02</td><td>처리 중 연결 끊김</td><td>서버 기록 기준.<br>재접속 시 상태 재조회</td><td>SUP_ERR_NETWORK.<br>첫 보상 팝업은 재조회 후 1회</td><td>부분 반영·중복 지급 없음</td></tr>
+      <tr><td>EX-03</td><td>기기 시계와 서버 시간 오차</td><td>판정은 서버 시간.<br>거절 후 타이머 재동기화</td><td>SUP_ERR_COOLDOWN</td><td>변화 없음</td></tr>
+      <tr><td>EX-04</td><td>임명·해제 반복으로 첫 보상 재수령 시도</td><td>보상 플래그가 있으면 지급하지 않음</td><td>보상 연출 없음</td><td>교대권 계정당 5개</td></tr>
+    </table>
+    <div class="demos mt"><button class="demo" data-scn="5">S6 연속 클릭</button><button class="demo" data-scn="6">S7 시계 오차</button><button class="demo" data-scn="7">S8 연결 끊김</button></div>
+  </div>
+</section>
+
+<!-- 25 예외 ② -->
+<section class="slide">
+  <div class="sec">예외 처리</div>
+  <h2>예외 처리 ② 편성·기록·장비</h2>
+  <p class="lead">해제 후에도 편성, 기록, 장비를 유지해 유저가 잃는 것이 없게 한다.</p>
+  <div class="body">
+    <table>
+      <tr><th style="width:60px">ID</th><th style="width:190px">발생 조건</th><th>처리 규칙</th><th style="width:220px">사용자 피드백</th><th style="width:150px">데이터 결과</th></tr>
+      <tr><td>EX-05</td><td>편성에 들어간 학생 해제</td><td>편성 유지, 다음 전투부터 원본 스펙</td><td>당번 뱃지 제거</td><td>편성 변화 없음</td></tr>
+      <tr><td>EX-06</td><td>해제 전에 세운 기록</td><td>기록 유지</td><td>없음</td><td>변화 없음</td></tr>
+      <tr><td>EX-07</td><td>PvP 편성</td><td>원본 스펙으로 출전</td><td>'지원 미적용' 라벨</td><td>변화 없음</td></tr>
+      <tr><td>EX-08</td><td>지원 기준 수치 패치</td><td>유효 스펙을 매번 계산하므로 즉시 반영</td><td>패치 노트</td><td>설정 테이블만 수정</td></tr>
+      <tr><td>EX-09</td><td>지원 레벨로 열린 칸에 장비 장착 후 해제</td><td>장착 유지.<br>원본 레벨이 해금 레벨에 도달할 때까지 효과 미적용</td><td>POP-04 경고, 학생 정보에 '효과 미적용'</td><td>장비 데이터 변화 없음</td></tr>
+    </table>
+    <div class="demos mt"><button class="demo" data-scn="9">S10 PvP 표시</button><button class="demo" data-scn="11">S12 장비 칸</button></div>
+  </div>
+</section>
+
+<!-- 26 데이터 ① -->
+<section class="slide">
+  <div class="sec">부록 · 데이터</div>
+  <h2>데이터 명세 ① 설정·아이템</h2>
+  <p class="lead">자주 바뀌는 지원 기준을 설정 테이블 1행으로 분리해 코드 수정 없이 조정한다.</p>
+  <div class="body">
+    <div class="h3">Sup_Rule (고정 설정, 1행)</div>
+    <table>
+      <tr><th>컬럼</th><th>자료형</th><th>설명</th><th>범위 / 기본값</th><th>예시</th></tr>
+      <tr><td>rule_id</td><td>STRING (PK)</td><td>설정 키</td><td>-</td><td>SUP_DEFAULT</td></tr>
+      <tr><td>unlock_stage_id</td><td>STRING (FK)</td><td>해금 스테이지</td><td>스테이지 ID</td><td>8-5</td></tr>
+      <tr><td>level_mode</td><td>ENUM</td><td>레벨 지원 방식</td><td>ACCOUNT_LEVEL</td><td>ACCOUNT_LEVEL</td></tr>
+      <tr><td>star_grade</td><td>INT</td><td>신비 해방 지원 등급</td><td>1~5</td><td class="n">5</td></tr>
+      <tr><td>ex / basic / enhanced / sub_skill_lv</td><td>INT</td><td>스킬별 지원 레벨</td><td>1~5 / 1~10</td><td class="n">5 / 10 / 10 / 10</td></tr>
+      <tr><td>weapon_star / weapon_lv</td><td>INT</td><td>고유무기 지원 성급·레벨</td><td>0~1 / 1~30</td><td class="n">1 / 30</td></tr>
+      <tr><td>cooldown_sec</td><td>INT</td><td>해제 후 쿨타임 (초)</td><td>86400</td><td class="n">86400</td></tr>
+      <tr><td>first_reward_item_id</td><td>STRING (FK)</td><td>첫 임명 보상 아이템</td><td>아이템 ID</td><td>ITEM_SUP_RESET</td></tr>
+      <tr><td>first_reward_count</td><td>INT</td><td>첫 임명 보상 수량 (가정값)</td><td>1 이상</td><td class="n">5</td></tr>
+    </table>
+    <div class="h3 mt">아이템 테이블 추가 1행</div>
+    <table>
+      <tr><th>item_id</th><th>이름</th><th>판매</th><th>만료</th><th>획득처</th></tr>
+      <tr><td>ITEM_SUP_RESET</td><td>당번 즉시 교대권</td><td>불가</td><td>없음</td><td>첫 임명 보상</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 27 데이터 ② -->
+<section class="slide">
+  <div class="sec">부록 · 데이터</div>
+  <h2>데이터 명세 ② 상태·로그</h2>
+  <p class="lead">상태는 계정당 1행으로 충분하고 지표는 이벤트 로그로 따로 남긴다.</p>
+  <div class="body">
+    <div class="split" style="grid-template-columns:1fr 1fr">
+      <div class="col">
+        <div><div class="h3">User_Support_Slot (계정당 1행)</div>
+        <table>
+          <tr><th>컬럼</th><th>자료형</th><th>설명 · 기본값</th><th>예시</th></tr>
+          <tr><td>user_id</td><td>BIGINT (PK, FK)</td><td>계정 ID</td><td class="n">100231</td></tr>
+          <tr><td>student_id</td><td>BIGINT (FK), NULL</td><td>임명 학생.<br>NULL이면 미임명</td><td class="n">10010</td></tr>
+          <tr><td>cooldown_end_at</td><td>DATETIME, NULL</td><td>쿨타임 종료 시각 (서버 UTC)</td><td>2026-10-29 03:00</td></tr>
+          <tr><td>first_reward_claimed</td><td>BOOL</td><td>첫 임명 보상 수령 여부 · false</td><td>true</td></tr>
+        </table></div>
+        <p class="note">안내 표시 여부(해금 팝업, 카드 연출, 강조 해제)는 기존 가이드 저장 영역을 쓴다고 가정했다.<br>교대권 수량은 기존 인벤토리에서 관리한다.</p>
+        <p class="note"><b>삭제한 항목</b> 원본 백업 테이블(원본을 덮어쓰지 않음), 장비·인연 지원 컬럼(지원하지 않음)</p>
+      </div>
+      <div><div class="h3">Sup_Log (지표용 이벤트 로그)</div>
+      <table>
+        <tr><th>컬럼</th><th>자료형</th><th>설명</th></tr>
+        <tr><td>log_id</td><td>BIGINT (PK)</td><td>-</td></tr>
+        <tr><td>user_id</td><td>BIGINT (FK)</td><td>계정 ID</td></tr>
+        <tr><td>event_type</td><td>ENUM</td><td>REGISTER / RELEASE / RESET</td></tr>
+        <tr><td>student_id</td><td>BIGINT, NULL</td><td>RESET은 NULL</td></tr>
+        <tr><td>account_level</td><td>INT</td><td>이벤트 시점 계정 레벨</td></tr>
+        <tr><td>last_cleared_stage</td><td>STRING</td><td>이벤트 시점 진행 스테이지</td></tr>
+        <tr><td>created_at</td><td>DATETIME</td><td>기록 시각</td></tr>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- 28 스트링 ① -->
+<section class="slide">
+  <div class="sec">부록 · 데이터</div>
+  <h2>스트링 ① 안내·임명</h2>
+  <p class="lead">문구는 키로 관리하고 목업은 같은 키의 문구를 그대로 사용한다.</p>
+  <div class="body">
+    <table>
+      <tr><th style="width:230px">키</th><th>표시 문구</th></tr>
+      <tr><td>SUP_LOCKED_HINT</td><td>임무 8-5를 클리어하면 해금됩니다.</td></tr>
+      <tr><td>SUP_UNLOCK_DESC</td><td>학생 1명을 특별 당번으로 임명할 수 있습니다. 임명한 학생은 레벨·신비 해방·스킬·고유무기가 지원 기준까지 강화됩니다.</td></tr>
+      <tr><td>SUP_UNLOCK_WHERE</td><td>로비의 [학생] 메뉴에서 이용할 수 있습니다.</td></tr>
+      <tr><td>SUP_CARD_IDLE</td><td>학생 1명을 특별 당번으로 임명할 수 있습니다.</td></tr>
+      <tr><td>SUP_CARD_ASSIGNED / COOLDOWN</td><td>임명 중: {name} / 임명 대기 {time}</td></tr>
+      <tr><td>SUP_SLOT_EMPTY</td><td>특별 당번을 임명해 주세요.</td></tr>
+      <tr><td>SUP_SELECT_GUIDE</td><td>특별 당번으로 임명할 학생 1명을 선택하세요.</td></tr>
+      <tr><td>SUP_REGISTER_CONFIRM</td><td>임명하면 레벨·신비 해방·스킬·고유무기가 지원 기준까지 강화됩니다. 임명 중에는 직접 육성이 잠기며, 전술 대항전에는 적용되지 않습니다. 해제하면 원래 능력치로 돌아가고 24시간 동안 새 학생을 임명할 수 없습니다. 임명하시겠습니까?</td></tr>
+      <tr><td>SUP_NO_CHANGE_WARN</td><td>이 학생은 지원으로 바뀌는 능력치가 없습니다.</td></tr>
+      <tr><td>SUP_FIRST_REWARD</td><td>첫 임명 보상으로 {item_name} {count}개를 획득했습니다.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 29 스트링 ② -->
+<section class="slide">
+  <div class="sec">부록 · 데이터</div>
+  <h2>스트링 ② 해제·오류·아이템</h2>
+  <p class="lead">오류 문구는 원인보다 다음 행동을 알려 주도록 썼다.</p>
+  <div class="body">
+    <table>
+      <tr><th style="width:230px">키</th><th>표시 문구</th></tr>
+      <tr><td>SUP_RELEASE_CONFIRM</td><td>해제하면 원래 능력치로 돌아가며 편성은 유지됩니다. 24시간 동안 새 학생을 임명할 수 없습니다. 해제하시겠습니까?</td></tr>
+      <tr><td>SUP_RELEASE_EQUIP_WARN</td><td>지원 레벨로 열린 장비 칸은 다시 잠깁니다. 장착한 장비는 그대로 유지되며, 학생 레벨이 해금 레벨에 도달하면 다시 적용됩니다.</td></tr>
+      <tr><td>SUP_RESET_CONFIRM</td><td>{item_name} 1개를 사용해 대기 시간을 초기화하시겠습니까? (보유 {count}개)</td></tr>
+      <tr><td>SUP_BTN_REGISTER / RELEASE / RESET</td><td>임명 / 해제 / 초기화</td></tr>
+      <tr><td>SUP_RESET_EMPTY</td><td>보유 0</td></tr>
+      <tr><td>SUP_ERR_COOLDOWN</td><td>아직 임명할 수 없습니다.</td></tr>
+      <tr><td>SUP_ERR_STATE</td><td>상태가 변경되었습니다. 화면을 갱신합니다.</td></tr>
+      <tr><td>SUP_ERR_NETWORK</td><td>연결이 끊겼습니다. 최신 상태를 다시 불러옵니다.</td></tr>
+      <tr><td>SUP_GROWTH_LOCKED</td><td>특별 당번 학생은 직접 육성할 수 없습니다. 해제 후 이용해 주세요.</td></tr>
+      <tr><td>SUP_BADGE / PVP_NA / EQUIP_INACTIVE</td><td>당번 / 지원 미적용 / 효과 미적용</td></tr>
+      <tr><td>ITEM_SUP_RESET_NAME</td><td>당번 즉시 교대권</td></tr>
+      <tr><td>ITEM_SUP_RESET_DESC</td><td>특별 당번을 해제한 뒤 남은 대기 시간을 없애, 바로 다른 학생을 임명할 수 있습니다.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 30 검증 -->
+<section class="slide">
+  <div class="sec">검증</div>
+  <h2>목업 검증 결과</h2>
+  <p class="lead">합의한 규칙과 예외 흐름이 목업에서 그대로 실행되는 것을 확인했다.<br>실제 서버와 기기 환경은 검증 범위 밖이다.</p>
+  <div class="body">
+    <div class="split" style="grid-template-columns:1fr 380px">
+      <table class="tight" style="align-self:start">
+        <tr><th style="width:46px">ID</th><th>시나리오</th><th class="c" style="width:60px">결과</th><th style="width:70px">시연</th></tr>
+        <tr><td>S1</td><td>해금 → 첫 임명 → 보상</td><td class="c">확인</td><td class="c"><button class="demo s" data-scn="0">S1</button></td></tr>
+        <tr><td>S2</td><td>학생 리스트·정보 표시, 육성 잠금</td><td class="c">확인</td><td class="c"><button class="demo s" data-scn="1">S2</button></td></tr>
+        <tr><td>S3</td><td>해제 → 쿨타임 → 초기화 → 재임명</td><td class="c">확인</td><td class="c"><button class="demo s" data-scn="2">S3</button></td></tr>
+        <tr><td>S4</td><td>쿨타임 만료 시 버튼 전환</td><td class="c">확인</td><td class="c"><button class="demo s" data-scn="3">S4</button></td></tr>
+        <tr><td>S5</td><td>교대권 0개</td><td class="c">확인</td><td class="c"><button class="demo s" data-scn="4">S5</button></td></tr>
+        <tr><td>S6</td><td>확인 연속 클릭 (로그 1건)</td><td class="c">확인</td><td class="c"><button class="demo s" data-scn="5">S6</button></td></tr>
+        <tr><td>S7</td><td>기기 시계 오차</td><td class="c">확인</td><td class="c"><button class="demo s" data-scn="6">S7</button></td></tr>
+        <tr><td>S8</td><td>처리 중 연결 끊김</td><td class="c">확인</td><td class="c"><button class="demo s" data-scn="7">S8</button></td></tr>
+        <tr><td>S9</td><td>계정 레벨 실시간 동기화</td><td class="c">확인</td><td class="c"><button class="demo s" data-scn="8">S9</button></td></tr>
+        <tr><td>S10</td><td>편성·전술 대항전 표시</td><td class="c">확인</td><td class="c"><button class="demo s" data-scn="9">S10</button></td></tr>
+        <tr><td>S11</td><td>바뀌는 항목이 없는 학생</td><td class="c">확인</td><td class="c"><button class="demo s" data-scn="10">S11</button></td></tr>
+        <tr><td>S12</td><td>지원 해금 장비 칸과 해제 후 처리</td><td class="c">확인</td><td class="c"><button class="demo s" data-scn="11">S12</button></td></tr>
+      </table>
+      <div class="col">
+        <p><b>확인 방법</b> 헤드리스 Chromium에서 시나리오 조작을 자동 실행하고, 화면 문구와 시뮬레이션 데이터를 예상 결과와 비교했다.</p>
+        <p><b>시뮬레이션 범위</b> 서버 응답(0.4초 지연), 서버 시간, 연결 끊김은 브라우저 안에서 흉내 냈다.<br>실제 서버 검증과 보안은 구현하지 않았다.</p>
+        <p><b>미검증</b> 실제 모바일 기기 터치 조작, NanumSquare 글꼴 적용 화면, 플레이어 반응</p>
+        <p class="note">시연 화면 오른쪽의 검토용 패널에서 상태 초기화, 시나리오 전환, 실패 상황 재현을 할 수 있다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 31 기대 효과 -->
+<section class="slide">
+  <div class="sec">결론</div>
+  <h2>기대 효과, 부작용, 후속 검증</h2>
+  <p class="lead">효과는 아직 가설이고 각 가설을 확인할 지표를 미리 연결해 두었다.</p>
+  <div class="body">
+    <table>
+      <tr><th>기대 효과 (가설)</th><th style="width:380px">확인 지표</th></tr>
+      <tr><td>애정 학생을 초반 플레이에 투입해 시작 동기를 유지한다.</td><td>임명률, 임명 학생 편성 출전률</td></tr>
+      <tr><td>지원 레벨로 열린 빈 장비 칸이 다음 목표가 되어 파밍 루프로 넘어간다.</td><td>임명 후 장비 파밍 스테이지 진입률</td></tr>
+      <tr><td>초반 이탈이 줄어든다.</td><td>임명·미임명 유저 D1·D7 리텐션</td></tr>
+    </table>
+    <table class="mt">
+      <tr><th>예상 부작용</th><th style="width:380px">대응 / 검증</th></tr>
+      <tr><td>해제할 때 손실감</td><td>임명·해제 팝업에 '원래대로 돌아감' 명시</td></tr>
+      <tr><td>초반 육성 재화·패키지 수요 감소</td><td>수익 모델은 범위 밖.<br>출시 후 구매 지표 확인 과제</td></tr>
+      <tr><td>교대권이 기존 유저의 교체 도구로 쓰임</td><td>사용 시점 분포 확인.<br>늦게 몰리면 수량 축소 검토</td></tr>
+      <tr><td>초반에는 계정 레벨이 낮아 레벨 지원 체감이 작음</td><td>8-5 클리어 시점의 실제 계정 레벨 확인</td></tr>
+    </table>
+    <p class="mt"><b>후속 검증 과제</b> 가정값 검증(8-5 클리어 시점 계정 Lv.35, 교대권 5개), 막힘 구간(임무 9·11·16·17) 실측</p>
+  </div>
+</section>
+</div></div>
+<button class="nav" id="prevBtn" aria-label="이전 슬라이드">‹ 이전</button>
+<button class="nav" id="nextBtn" aria-label="다음 슬라이드">다음 ›</button>
+
+<div id="demoLayer" role="dialog" aria-label="목업 시연">
+  <div id="demoBar"><b>목업 시연</b><span id="demoName"></span><span class="sp">게임 화면을 직접 조작합니다. 오른쪽 검토용 패널에서 초기화와 시나리오 전환을 할 수 있습니다.</span><button id="demoClose">시연 종료 · 슬라이드로 돌아가기</button></div>
+  <iframe id="demoFrame" title="특별 당번 동작 목업"></iframe>
+</div>
+
+<script type="text/plain" id="mockSrc"><!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>특별 당번 동작 목업</title>
+<style>
+@import url('https://cdn.jsdelivr.net/gh/moonspam/NanumSquare@2.0/nanumsquare.css');
+:root{
+  --navy:#1f3a5f; --navy2:#2f5486; --blue:#2f8ff0; --line:#c9d8ea;
+  --yellow:#ffe04a; --ink:#24344a; --sub:#5b6b7d; --mute:#9aa8b8;
+  --red:#d93a3a; --spblue:#2f7fe0;
+  --sup:#F08C00; --sup-text:#C25E00;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'NanumSquare','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;background:#dfe3e8;color:var(--ink);word-break:keep-all}
+button{font-family:inherit}
+.page{display:flex;gap:16px;padding:16px;align-items:flex-start}
+.stage-col{flex:1;min-width:0}
+.page-head{margin-bottom:10px}
+.page-head h1{font-size:18px;font-weight:800}
+.page-head p{font-size:13px;color:#555;margin-top:4px;line-height:1.5}
+#stageWrap{position:relative;width:100%;background:#000}
+#frame{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;user-select:none;-webkit-user-select:none}
+
+/* ---------- 검토용 테스트 패널 (게임 UI와 구분) ---------- */
+.panel{width:380px;flex:none;background:#fff;border:1px solid #ccc;padding:14px;font-size:13px;line-height:1.5;max-height:calc(100vh - 32px);overflow:auto;position:sticky;top:16px}
+.panel h3{font-size:15px;font-weight:800;margin-bottom:6px}
+.panel h4{font-size:13px;font-weight:800;margin:14px 0 6px;padding-top:10px;border-top:1px solid #ccc}
+.panel .scr-id{font-weight:800;color:#c25e00}
+.panel table{width:100%;border-collapse:collapse;font-size:12px}
+.panel th,.panel td{border:1px solid #ccc;padding:3px 6px;text-align:left;vertical-align:top}
+.panel th{background:#f2f2f2;font-weight:700}
+.panel td.num{text-align:right}
+.tbtn{font-size:12px;padding:4px 8px;border:1px solid #999;background:#f7f7f7;cursor:pointer;margin:0 4px 4px 0}
+.tbtn:hover{background:#eee}
+.tbtn.on{background:#222;color:#fff;border-color:#222}
+.tgl{display:flex;align-items:center;gap:6px;margin-bottom:4px;cursor:pointer}
+.scn-list{display:flex;flex-wrap:wrap}
+.scn-box{border:1px solid #ccc;padding:8px;margin-top:6px;background:#fafafa}
+.scn-box b{display:block;margin-bottom:4px}
+.scn-box ol{padding-left:18px}
+.note{color:#666;font-size:12px}
+@media(max-width:1100px){.page{flex-direction:column}.panel{width:100%;max-height:none;position:static}}
+
+/* ---------- 게임 UI 공통 (인게임 캡처 기준) ---------- */
+.scr{position:absolute;inset:0;background:linear-gradient(160deg,#c4e3f9 0%,#e8f5fd 50%,#d2eafa 100%);overflow:hidden}
+.geo{position:absolute;background:rgba(255,255,255,.38);transform:rotate(45deg)}
+.topbar{position:absolute;left:0;right:0;top:0;height:50px;background:linear-gradient(#fff,#f3f7fb);border-bottom:2px solid #c3d1df;display:flex;align-items:center;z-index:8}
+.back{position:absolute;left:22px;top:5px;width:60px;height:60px;border-radius:50%;background:var(--navy2);border:3px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:9}
+.tb-title{margin-left:104px;font-size:25px;font-weight:900;color:#22324a;display:flex;align-items:center;gap:10px}
+.help{width:24px;height:24px;background:#2a4567;color:#fff;font-size:16px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.res2{margin-left:auto;margin-right:20px;display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800;color:#2a3d55}
+.res2 .sep{color:#c0ccd8;font-weight:300;font-size:22px}
+.res2 .tplus{color:#46b0f0;font-size:30px;font-weight:300;line-height:1;cursor:pointer;margin-left:10px}
+.res2 .ic{display:inline-flex;align-items:center;gap:8px}
+.res2 .tb-ic{cursor:pointer;display:inline-flex}
+.btn{height:58px;min-width:200px;border:0;font-size:22px;font-weight:900;cursor:pointer;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%);padding:0 26px;color:var(--navy)}
+.btn-y{background:var(--yellow)}
+.btn-w{background:#fff;box-shadow:inset 0 0 0 2px #b8c6d8}
+.btn-b{background:var(--blue);color:#fff}
+.btn:disabled{background:#c7cfd8;color:#7d8896;cursor:default;box-shadow:none}
+.badge-sup{display:inline-block;background:var(--sup);color:#fff;font-weight:900;font-style:normal;font-size:14px;padding:3px 9px;transform:skewX(-10deg);vertical-align:middle}
+.badge-na{display:inline-block;background:#4f5f74;color:#fff;font-weight:800;font-size:13px;padding:3px 8px;transform:skewX(-10deg);vertical-align:middle}
+.stars{color:#ffc81e;letter-spacing:1px}
+.stars .e{color:rgba(255,255,255,.35)}
+.sil{display:block}
+.sil path,.sil circle{fill:#9db7d6}
+.sil ellipse{stroke:#6ea2e0}
+.ph-label{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.88);color:var(--sub);font-size:12px;font-weight:800;padding:2px 7px;border:1px dashed #9fb3cc;z-index:2}
+.chg{color:var(--sup-text);font-weight:900;cursor:pointer;position:relative;white-space:nowrap}
+.chg i{font-style:normal;font-size:.75em;margin-left:3px}
+.tip{position:absolute;bottom:calc(100% + 8px);left:-6px;background:var(--navy);color:#fff;font-size:14px;font-weight:800;padding:6px 10px;white-space:nowrap;z-index:20}
+.tip:after{content:"";position:absolute;left:14px;top:100%;border:6px solid transparent;border-top-color:var(--navy)}
+.tkic{display:inline-block;width:34px;height:22px;background:var(--sup);clip-path:polygon(0 0,100% 0,100% 30%,88% 50%,100% 70%,100% 100%,0 100%,0 70%,12% 50%,0 30%)}
+
+/* 학생 리스트형 프레임 (학생 · 학생 선택 · 지원 항목 패널) */
+.frm{position:absolute;background:#a8cae6;padding:0 10px 10px}
+.frm-h{height:64px;display:flex;align-items:center;gap:10px;padding-left:6px}
+.frm-title{font-size:26px;font-weight:900;color:#1d3557;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+.frm-b{position:absolute;left:10px;right:10px;top:64px;bottom:10px;background:#f3f8fc;border:2px solid #fff}
+.seg{display:flex;margin-left:auto}
+.seg button{width:130px;height:42px;border:0;background:#eef3f8;font-size:21px;font-weight:900;transform:skewX(-14deg);margin-left:2px;cursor:pointer;color:var(--navy)}
+.seg button span{display:inline-block;transform:skewX(14deg)}
+.seg .st{color:var(--red)} .seg .sp{color:var(--spblue)}
+.seg .on{background:var(--navy);color:#fff}
+.sq{height:42px;width:60px;background:#fff;transform:skewX(-14deg);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sq > *{transform:skewX(14deg)}
+.sortdd{height:42px;width:230px;background:#fff;transform:skewX(-14deg);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:#2a3d55;position:relative;cursor:pointer}
+.sortdd span{transform:skewX(14deg)}
+.sortdd:before{content:"";position:absolute;left:10px;top:8px;width:14px;height:12px;background:#9aa8b8;clip-path:polygon(0 0,100% 0,50% 100%)}
+.sortdd:after{content:"";position:absolute;right:8px;top:6px;border:8px solid transparent;border-top-color:#9aa8b8;transform:rotate(-45deg)}
+
+/* 학생 카드 */
+.bgrid{position:absolute;left:18px;right:18px;top:16px;display:grid;grid-template-columns:repeat(6,1fr);gap:14px 18px}
+.bc{cursor:pointer;position:relative}
+.bc .pf{position:relative;height:180px;background:#fff;padding:4px;clip-path:polygon(0 0,100% 0,100% 93%,93% 100%,0 100%)}
+.bc .pi{position:relative;height:100%;background:linear-gradient(#d7e8f8,#9fc1e4);overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.bc .stp{position:absolute;left:0;right:0;bottom:0;height:30px;background:rgba(28,38,58,.74);display:flex;align-items:center;justify-content:center;font-size:20px;z-index:2}
+.bc .pin{position:absolute;left:6px;top:6px;width:32px;height:32px;border-radius:50%;background:rgba(140,150,165,.85);display:flex;align-items:center;justify-content:center;z-index:2}
+.bc .ndot{position:absolute;right:5px;top:5px;width:11px;height:11px;border-radius:50%;background:#ffa31a;border:2px solid #fff;z-index:2}
+.bc .wb{position:absolute;right:7px;bottom:36px;width:32px;height:32px;background:#ffb21e;border-radius:5px;display:flex;align-items:center;justify-content:center;z-index:2}
+.bc .lvt{position:absolute;left:7px;bottom:36px;font-style:italic;font-weight:900;font-size:17px;color:#fff;text-shadow:0 1px 2px #000,0 0 4px rgba(0,0,0,.6);z-index:2;padding:0 5px}
+.bc .lvt.sup{background:#fff;color:var(--sup-text);text-shadow:none;box-shadow:inset 0 0 0 2px var(--sup)}
+.bc .bsup{position:absolute;right:6px;top:6px;z-index:3}
+.bc .bn{text-align:center;margin-top:7px;font-size:16px;font-weight:900;color:#2b3b52}
+.bc .bn span{background:linear-gradient(transparent 68%,#fff27a 68%);padding:0 2px}
+.bc.sup .pf{background:var(--sup)}
+.bc.sel .pf{background:var(--blue)}
+.bc .selmark{position:absolute;right:6px;top:6px;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;z-index:3;border:2px solid #fff}
+.bl-foot{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:1px solid #d7e3ef;display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:0 22px;background:#eaf3fb}
+.bl-foot .g{margin-right:auto;font-size:17px;font-weight:800;color:var(--sub)}
+
+/* 편성형 스탠드 · 이름판 */
+.stand{position:absolute;display:flex;flex-direction:column;align-items:center}
+.stand .shadow{width:150px;height:22px;border-radius:50%;background:rgba(80,120,170,.22);margin-top:-14px}
+.ftag{display:flex;align-items:stretch;height:28px;align-self:flex-start;margin-left:6px}
+.ftag .pos{background:#fff;color:#2a3d55;font-weight:900;font-style:italic;font-size:16px;padding:0 12px 0 8px;display:flex;align-items:center;gap:6px;transform:skewX(-14deg);border-left:4px solid #ef6a3a}
+.ftag .pos > *{transform:skewX(14deg)}
+.ftag .at{width:34px;transform:skewX(-14deg);margin-left:2px}
+.fpl{position:relative;width:232px;height:62px;background:rgba(255,255,255,.95);transform:skewX(-10deg);box-shadow:0 2px 4px rgba(0,0,0,.12);display:flex;align-items:center;padding:0 12px}
+.fpl > .in{transform:skewX(10deg);display:flex;align-items:center;width:100%;gap:10px}
+.fpl.sup{box-shadow:inset 0 0 0 4px var(--sup),0 2px 4px rgba(0,0,0,.12)}
+.sbadge{position:relative;width:34px;height:32px;flex:none}
+.sbadge b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;color:#1d3557;font-style:italic;padding-top:3px}
+.sbadge.sup b{color:#fff}
+.flv{font-style:italic;font-weight:900;font-size:19px;color:#2a3d55;white-space:nowrap}
+.flv.sup{color:var(--sup-text)}
+.fnm{flex:1;text-align:center;font-weight:900;font-size:16px;color:#2a3d55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fpl .bd{position:absolute;right:-2px;bottom:-30px;display:flex;gap:4px;transform:skewX(10deg)}
+
+/* ---------- SCR-01 로비 ---------- */
+.lobby{position:absolute;inset:0;background:linear-gradient(135deg,#f7cf8f 0%,#ea9455 45%,#8a432c 100%)}
+.lobby-ill{position:absolute;left:470px;top:96px;width:520px;height:470px;border:2px dashed rgba(255,255,255,.6);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.lobby-ill .ph-label{left:auto;right:12px}
+.lobby-ill .sil path,.lobby-ill .sil circle{fill:rgba(255,255,255,.55)}
+.lobby-ill .sil ellipse{stroke:rgba(255,255,255,.8)}
+.lv-badge{position:absolute;left:0;top:16px;width:300px;height:72px;background:#1d3557;clip-path:polygon(0 0,100% 0,93% 100%,0 100%);color:#fff;display:flex;align-items:center;gap:14px;padding-left:18px}
+.lv-badge .lv{font-style:italic;font-weight:900;color:#ffd84a;font-size:14px;line-height:1}
+.lv-badge .lv b{display:block;font-size:34px;color:#fff;margin-top:2px}
+.lv-badge .nm{font-weight:900;font-size:18px}
+.lv-badge .exp{height:4px;background:#ffd84a;width:150px;margin-top:8px}
+.lres{position:absolute;right:16px;top:20px;display:flex;gap:8px}
+.pill{background:rgba(255,255,255,.9);height:40px;padding:0 18px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#1d3557;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%);min-width:132px}
+.side-icons{position:absolute;left:28px;top:112px;display:grid;grid-template-columns:72px 72px;gap:14px 18px}
+.sicon{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font-weight:900;font-size:14px;text-shadow:0 1px 2px rgba(0,0,0,.5);cursor:pointer;opacity:.55}
+.sicon div{width:46px;height:46px;background:rgba(255,255,255,.85);transform:skewX(-8deg)}
+.menubar{position:absolute;left:24px;right:230px;bottom:14px;height:70px;display:flex;justify-content:space-around;align-items:flex-end;padding-bottom:8px}
+.menubar:before{content:"";position:absolute;inset:0;background:rgba(245,248,252,.95);clip-path:polygon(1% 0,100% 0,99% 100%,0 100%)}
+.mitem{display:flex;flex-direction:column;align-items:center;width:96px;cursor:pointer;position:relative}
+.mitem .mi{width:54px;height:54px;margin-top:-22px;display:flex;align-items:center;justify-content:center}
+.mitem span{font-weight:900;font-size:17px;color:#1d3557;margin-top:2px}
+.mitem.off{opacity:.42}
+.mitem.hl .mi{animation:pulse 1.1s ease-in-out infinite}
+.mitem.fx .mi{animation:pop .9s ease-out 1}
+.newb{position:absolute;top:-42px;right:-2px;z-index:3;background:var(--sup);color:#fff;font-size:12px;font-weight:900;padding:2px 6px;transform:skewX(-8deg)}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 0 var(--sup))}50%{filter:drop-shadow(0 0 10px var(--sup)) drop-shadow(0 0 4px var(--sup))}}
+@keyframes pop{0%{transform:scale(1)}30%{transform:scale(1.35);filter:drop-shadow(0 0 16px var(--sup))}100%{transform:scale(1)}}
+.work-btn{position:absolute;right:16px;bottom:14px;width:200px;height:96px;background:#2a4a75;color:#fff;font-size:28px;font-weight:900;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;clip-path:polygon(10% 0,100% 0,100% 100%,0 100%);opacity:.55;cursor:pointer}
+
+/* ---------- SCR-01b 학생 메뉴 선택 ---------- */
+.ov{position:absolute;inset:0;background:rgba(38,92,170,.78);z-index:10}
+.ov-title{position:absolute;left:0;right:0;top:118px;display:flex;align-items:center;justify-content:center;gap:16px;color:#fff;font-size:56px;font-weight:900;font-style:italic;pointer-events:none}
+.ov-line{position:absolute;left:90px;right:90px;height:1px;background:rgba(255,255,255,.55)}
+.ov-cards{position:absolute;left:0;right:0;top:268px;display:flex;justify-content:center;gap:56px}
+.ov-card{width:440px;height:250px;background:#fff;transform:skewX(-8deg);position:relative;cursor:pointer;overflow:hidden}
+.ov-card .in{transform:skewX(8deg);padding:22px 34px;position:relative;z-index:2}
+.ov-card h2{font-size:40px;font-weight:900;font-style:italic;color:#1d3557}
+.ov-card .desc{margin-top:10px;border-left:4px solid var(--blue);padding-left:10px;font-size:17px;font-weight:800;color:var(--sub);line-height:1.45;min-height:50px}
+.ov-card .desc.st{color:#1d3557}
+.ov-card .vis{position:absolute;left:0;right:0;bottom:0;height:96px;background:linear-gradient(90deg,#e6f0fb,#cfe2f6);display:flex;align-items:flex-end;justify-content:flex-end;gap:6px;padding-right:40px}
+.ov-card .vis .sil path,.ov-card .vis .sil circle{fill:#b4cbe6}
+.ov-card.locked .lockov{position:absolute;inset:0;background:rgba(25,35,55,.62);z-index:3;display:flex;align-items:center;justify-content:center}
+.ov-card.locked .lockov svg{transform:skewX(8deg)}
+.ov-card.locked .desc{color:#fff;border-left-color:#fff}
+.ov-card.locked .in{z-index:4}
+.ov-card.locked h2{color:#fff}
+.ov-card.hl{box-shadow:0 0 0 5px var(--sup),0 0 30px var(--sup)}
+.ov-card .newb{top:14px;right:24px;z-index:5}
+.ov-card.fx .fxlock{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(25,35,55,.62);animation:unlockBg 1.1s ease-out forwards}
+.ov-card.fx .fxlock svg{animation:unlockIc 1.1s ease-out forwards}
+@keyframes unlockBg{0%,35%{opacity:1}100%{opacity:0}}
+@keyframes unlockIc{0%{transform:skewX(8deg) scale(1)}35%{transform:skewX(8deg) scale(1.25) rotate(-12deg)}100%{transform:skewX(8deg) scale(1.8);opacity:0}}
+
+/* ---------- SCR-02 특별 당번 ---------- */
+.s02-stage{position:absolute;left:28px;top:70px;width:676px;height:630px}
+.s02-stage.tap{cursor:pointer}
+.s02-stage .ph-label{left:10px;top:10px}
+.empty-slot{position:absolute;left:138px;top:60px;width:400px;height:400px;border:3px dashed #8fb3dc;border-radius:50%;background:rgba(255,255,255,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:21px;font-weight:900;color:#3d5677}
+.plus{width:96px;height:96px;border-radius:50%;background:var(--blue);color:#fff;font-size:64px;font-weight:300;display:flex;align-items:center;justify-content:center;line-height:1;border:4px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.s02-hint{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:14px;font-weight:800;color:var(--sub)}
+.cool-box{position:absolute;left:118px;top:150px;width:440px;padding:22px 0;background:rgba(25,35,55,.82);color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;transform:skewX(-8deg);z-index:4}
+.cool-box > *{transform:skewX(8deg)}
+.cool-box .t1{font-size:21px;font-weight:900}
+.cool-box .tm{font-size:66px;font-weight:900;letter-spacing:2px;font-variant-numeric:tabular-nums;line-height:1.1}
+.cool-box .t2{font-size:14px;font-weight:700;color:#cbd6e4}
+.s02-stage.cool .stand{filter:grayscale(1) opacity(.55)}
+.sr{left:728px;top:62px;width:536px;height:470px}
+.sr .frm-b{padding:8px 22px}
+.sr .sub{font-size:14px;font-weight:800;color:var(--sub);margin-left:auto;margin-right:8px;text-shadow:0 0 3px #fff}
+.sr-row{display:flex;align-items:center;height:41px;border-bottom:1px solid #dde7f1;font-size:17px}
+.sr-row .k{flex:1;font-weight:800;color:#1d3557}
+.sr-row .v{font-weight:900;text-align:right}
+.sr-row .v .stars .e{color:#d3dae3}
+.sr-row .c{width:38px;display:flex;justify-content:flex-end}
+.sr-row.na .k,.sr-row.na .v{color:var(--mute);font-weight:700}
+.frm-b.faded .sr-row .k,.frm-b.faded .sr-row .v{color:var(--mute)}
+.chk{width:24px;height:24px;border-radius:50%;background:var(--sup);color:#fff;font-size:14px;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+.sr-foot{position:absolute;left:728px;width:536px;top:546px}
+.ticket{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:17px;font-weight:900;color:#1d3557;height:34px;margin-bottom:8px}
+.act-btn{width:100%;height:88px;border:0;font-size:32px;font-weight:900;cursor:pointer;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);line-height:1.15;color:var(--navy)}
+.act-btn small{display:block;font-size:15px;font-weight:800}
+.act-btn.btn-b{color:#fff}
+.act-btn:disabled{background:#c7cfd8;color:#7d8896;cursor:default;box-shadow:none}
+
+/* ---------- SCR-E2 학생 상세 ---------- */
+.e2-left{position:absolute;left:28px;top:70px;width:430px;height:630px}
+.e2-info{position:absolute;left:10px;right:10px;bottom:6px}
+.e2-info .supline{margin-top:10px;font-size:16px;font-weight:900;color:var(--sup-text);text-align:center}
+.e2r{left:482px;top:62px;right:16px;height:646px}
+.e2r .frm-b{padding:4px 22px}
+.e2-sec{font-size:13px;font-weight:900;color:var(--sub);margin:8px 0 0;letter-spacing:.04em}
+.e2-row{display:flex;align-items:center;height:47px;border-bottom:1px solid #dde7f1;font-size:18px}
+.e2-row .k{width:150px;font-weight:800;color:#1d3557}
+.e2-row .v{flex:1;font-weight:900}
+.e2-row .v .stars .e{color:#d3dae3}
+.gbtn{height:36px;min-width:132px;border:0;background:var(--blue);color:#fff;font-weight:900;font-size:15px;cursor:pointer;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);padding:0 14px}
+.gbtn.locked{background:#d5dbe2;color:#6f7b89}
+.gbtn.sec{background:#fff;color:#1d3557;box-shadow:inset 0 0 0 2px #b8c6d8}
+.eq{display:inline-block;min-width:42px;text-align:center;border:1px solid var(--line);padding:2px 6px;margin-right:6px;font-size:15px;background:#fff}
+.eq.none{color:var(--mute)}
+
+/* ---------- SCR-E2 학생 정보 (인게임 구조) ---------- */
+.i2-bg{position:absolute;inset:0;background:linear-gradient(170deg,#6f86ad 0%,#a9bcd6 45%,#d9c7c2 100%)}
+.i2-ill{position:absolute;left:120px;top:58px;width:420px;height:560px;display:flex;align-items:flex-end;justify-content:center}
+.i2-ill .ph-label{left:150px;top:30px}
+.i2-ill .sil path,.i2-ill .sil circle{fill:rgba(255,255,255,.62)}
+.i2-ill .sil ellipse{stroke:rgba(255,255,255,.9)}
+.i2-arrow{position:absolute;top:388px;width:40px;height:60px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45));color:#fff;font-size:64px;font-weight:300;line-height:56px;text-align:center;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,.45);z-index:3}
+.i2-select{position:absolute;left:34px;top:556px;background:rgba(235,238,242,.85);color:#8a95a3;font-size:14px;font-weight:900;padding:3px 12px;border-radius:12px;cursor:pointer}
+.i2-sup{position:absolute;left:30px;top:552px;background:rgba(255,255,255,.92);color:var(--sup-text);font-size:15px;font-weight:900;padding:4px 12px 4px 6px;display:flex;align-items:center;gap:8px}
+.i2-name{position:absolute;left:24px;top:584px;width:404px;height:72px;background:rgba(24,44,76,.94);transform:skewX(-6deg);padding:6px 18px 0 14px;color:#fff}
+.i2-name > div{transform:skewX(6deg)}
+.i2-name.sup{box-shadow:inset 0 0 0 3px var(--sup)}
+.i2-name .r1{display:flex;align-items:center;gap:8px;height:34px}
+.i2-name .heart{position:relative;width:30px;height:28px}
+.i2-name .heart b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#1d3557;padding-bottom:3px}
+.i2-name .nm{font-size:22px;font-weight:900;flex:1}
+.i2-name .st .stars{font-size:16px}
+.i2-name .role{background:#fff;font-weight:900;font-style:italic;font-size:15px;padding:1px 8px;transform:skewX(-10deg)}
+.i2-name .r2{display:flex;align-items:center;gap:10px;height:28px}
+.i2-name .lv{font-style:italic;font-weight:900;font-size:17px;min-width:58px;color:#cfe0f5}
+.i2-name .exp{flex:1;height:14px;background:rgba(255,255,255,.18);position:relative;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#cfe0f5}
+.i2-name .chg{color:#ffb24a}
+.i2-chips{position:absolute;left:30px;top:662px;display:flex;gap:6px}
+.i2-chips .col{display:flex;flex-direction:column;gap:4px}
+.i2-chips .ck{height:22px;min-width:116px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:900;transform:skewX(-10deg)}
+.i2-chips .ck.w{background:#fff;color:#2a3d55}.i2-chips .ck.n{background:var(--navy);color:#fff;font-style:italic}
+.i2-chips .ck.t{background:#8a6aa8;color:#fff}.i2-chips .ck.t2{background:#a08cb8;color:#fff}
+.i2-chips .ck svg{width:14px;height:14px}
+.i2-chips .g{display:grid;grid-template-columns:repeat(3,22px);gap:4px}
+.i2-chips .g i{display:block;width:22px;height:22px;background:rgba(255,255,255,.85)}
+.i2-chips .g i.f{border-radius:50%;background:#e8d36a}
+.i2-tools{position:absolute;left:432px;top:666px;display:flex;gap:8px}
+.i2-tools div{width:56px;height:44px;background:rgba(255,255,255,.9);cursor:pointer;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%)}
+.i2-panel{position:absolute;left:660px;top:140px;width:556px;height:512px;background:rgba(40,70,110,.55)}
+.i2-tabs{display:flex;height:54px}
+.i2-tabs div{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;font-size:21px;font-weight:900;cursor:pointer;position:relative}
+.i2-tabs div.on{background:#dbe9f3;color:#22324a;cursor:default}
+.i2-tabs div.lk{color:#aeb9c7}
+.i2-body{position:absolute;left:0;right:0;top:54px;bottom:0;background:#eef3f7;padding:8px 8px 0}
+.i2-blk{background:#fff;margin-bottom:8px;display:flex;align-items:stretch;gap:8px;padding:6px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.i2-blk.stat{display:grid;grid-template-columns:1fr 82px;grid-template-rows:30px 70px;gap:4px 8px}
+.i2-sh{grid-column:1/3;background:var(--navy);color:#fff;font-size:17px;font-weight:900;display:flex;align-items:center;padding-left:14px;transform:skewX(-8deg)}
+.i2-sh .det{margin-left:auto;margin-right:6px;background:#fff;color:#2a3d55;font-size:14px;height:22px;width:110px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.i2-sh .det svg{width:16px;height:16px}
+.i2-blk.stat .grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;background:#e7eef5;padding:0 14px;font-size:16px;font-weight:800;color:#3c4d63}
+.i2-blk.stat .grid b{color:#22324a;margin-left:6px}
+.i2-gb{width:82px;background:linear-gradient(135deg,#7fd3f7,#3fb2ee);color:#fff;font-size:18px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15;cursor:pointer;clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);gap:2px}
+.i2-gb.dark{background:#2c4a63;color:#cfd8e3;font-size:14px}
+.i2-gb.locked{background:#d5dbe2;color:#7d8896}
+.i2-gb.off{background:#e3e7ec;color:#aab3be;cursor:default}
+.i2-gb.wide{width:132px;margin-left:auto;font-size:20px}
+.i2-sk{flex:1;border:1px solid #dde5ee;display:flex;flex-direction:column;align-items:center;padding:4px 0 6px;transform:skewX(-6deg)}
+.i2-sk > *{transform:skewX(6deg)}
+.i2-sk .t{font-size:13px;font-weight:900;font-style:italic;color:#3d5677;margin-bottom:2px}
+.i2-sk .v{font-size:16px;font-weight:900;font-style:italic;color:#22324a;border-top:1px solid #dde5ee;width:80%;text-align:center;margin-top:4px;padding-top:2px}
+.i2-blk.sk .i2-gb{height:auto}
+.i2-wt{width:96px;background:#eef3f8;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;font-style:italic;color:#2a3d55;transform:skewX(-6deg)}
+.i2-wp{flex:1;height:78px;position:relative;background:linear-gradient(90deg,#e9f0f7,#d6e3ef);display:flex;align-items:center;justify-content:center;transform:skewX(-6deg)}
+.i2-wp > *{transform:skewX(6deg)}
+.i2-wp.none{background:#4a5260;flex-direction:column;gap:2px}
+.i2-wp.sup{box-shadow:inset 0 0 0 3px var(--sup)}
+.i2-wp .wimg{font-size:13px;font-weight:800;color:#6c7b8e}
+.i2-wp .wreq{color:#ffc81e;font-weight:900;font-size:17px}
+.i2-wp .wlv{position:absolute;left:12px;top:6px;font-style:italic;font-weight:900;font-size:17px;color:#2a3d55}
+.i2-wp .wst{position:absolute;right:14px;bottom:6px;color:#5ab8f2;font-size:17px;letter-spacing:1px}
+.i2-eq{width:78px;height:78px;background:#f1f5f9;border:1px solid #dde5ee;position:relative;display:flex;align-items:center;justify-content:center;transform:skewX(-6deg)}
+.i2-eq > *{transform:skewX(6deg)}
+.i2-eq.lk{background:#3f4652;color:#fff;flex-direction:column;gap:2px}
+.i2-eq.lk b{font-size:15px;font-weight:900}
+.i2-eq.empty{font-size:30px;color:#9fb0c3;font-weight:300}
+.i2-eq.ex{background:#b8c0ca;color:#e9edf1;font-style:italic;font-weight:900;font-size:15px}
+.i2-eq .eimg{font-size:12px;font-weight:800;color:#7a889a}
+.i2-eq .tier{position:absolute;left:4px;bottom:3px;background:#fff;color:#2f7fe0;font-style:italic;font-weight:900;font-size:13px;padding:0 4px;border:1px solid #2f7fe0}
+.i2 .tip{left:-10px}
+.i2-name .r2 .tip{bottom:calc(100% + 46px)}
+.i2-name .r1 .tip{bottom:calc(100% + 12px)}
+
+/* ---------- SCR-E3 편성 ---------- */
+.ftabs{position:absolute;left:0;top:118px;width:170px}
+.ft{height:58px;margin-bottom:12px;width:156px;background:#fff;font-size:25px;font-weight:600;color:#1d3557;padding-left:28px;display:flex;align-items:center;box-shadow:0 2px 4px rgba(0,0,0,.12);cursor:pointer}
+.ft.on{background:var(--navy);color:#ffd23f;font-style:italic;font-weight:900;clip-path:polygon(0 0,100% 0,95% 100%,0 100%);width:166px}
+.ft.pvp{font-size:18px;margin-top:22px;padding-left:16px}
+.ft-note{font-size:11px;font-weight:800;color:var(--sub);margin:-8px 0 0 6px}
+.ftog{position:absolute;left:0;top:612px;width:156px;height:54px;background:#fff;display:flex;align-items:center;justify-content:center;gap:6px;font-size:23px;font-weight:900;font-style:italic;cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,.12)}
+.ftog .tabk{position:absolute;top:-20px;left:54px;background:#1f3a5f;color:#fff;font-size:13px;font-style:normal;padding:1px 8px;transform:skewX(-8deg)}
+.fside{position:absolute;right:26px;top:150px;display:flex;flex-direction:column;gap:18px;align-items:center}
+.fside .tile{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;opacity:.6}
+.fside .tile div{width:70px;height:58px;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.14);clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);display:flex;align-items:center;justify-content:center}
+.fside .tile span{font-size:15px;font-weight:900;color:#2a3d55}
+.fbottom{position:absolute;left:250px;right:180px;top:632px;display:flex;justify-content:center;gap:26px}
+.fmini{display:flex;align-items:flex-end;gap:6px}
+.fmini .pic{width:70px;height:72px;background:#fff;padding:3px;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.fmini .pic > div{width:100%;height:100%;background:linear-gradient(#d7e8f8,#9fc1e4);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.fmini .mp{width:118px;height:42px;background:rgba(255,255,255,.95);transform:skewX(-10deg);display:flex;align-items:center;gap:6px;padding:0 8px}
+.fmini .mp > *{transform:skewX(10deg)}
+.fmini .mp.sup{box-shadow:inset 0 0 0 3px var(--sup)}
+.pvp-cap{position:absolute;left:250px;top:66px;background:#4f5f74;color:#fff;font-size:14px;font-weight:800;padding:4px 12px}
+
+/* ---------- 팝업 / 토스트 ---------- */
+.dim{position:absolute;inset:0;background:rgba(10,20,40,.58);display:flex;align-items:center;justify-content:center;z-index:30}
+.pop{width:640px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.pop-h{background:var(--navy);color:#fff;font-size:22px;font-weight:900;padding:14px 26px}
+.pop-b{padding:24px 30px;font-size:18px;line-height:1.6}
+.pop-b .who{display:flex;align-items:center;gap:14px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #e3eaf3;font-size:20px;font-weight:900;color:#1d3557}
+.pop-b .who .pic{width:64px;height:64px;background:linear-gradient(#e2eefb,#bcd5f0);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.pop-b .warn{color:var(--sup-text);font-weight:900;margin-bottom:10px}
+.pop-b .rw{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:12px}
+.pop-b .rw .tkic{width:84px;height:54px}
+.pop-b .rw b{font-size:22px;color:#1d3557}
+.pop-f{display:flex;gap:14px;justify-content:center;padding:0 26px 26px}
+.toast{position:absolute;left:50%;bottom:116px;transform:translateX(-50%);background:rgba(20,30,50,.92);color:#fff;padding:14px 30px;font-size:18px;font-weight:800;z-index:60;white-space:nowrap;animation:tin .2s ease-out}
+@keyframes tin{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* ---------- 라운드 처리 (인게임 느낌) ---------- */
+.btn,.act-btn,.i2-gb,.pill{background:none!important;clip-path:none!important;box-shadow:none!important;position:relative;isolation:isolate}
+.btn:before,.act-btn:before,.i2-gb:before,.pill:before{content:"";position:absolute;inset:0;background:var(--bg);box-shadow:var(--bsh,none);transform:skewX(-10deg);border-radius:10px;z-index:-1}
+.i2-gb:before{transform:skewX(-7deg);border-radius:9px}
+.btn-y{--bg:var(--yellow)} .btn-w{--bg:#fff;--bsh:inset 0 0 0 2px #b8c6d8} .btn-b{--bg:var(--blue)}
+.btn:disabled,.act-btn:disabled{--bg:#c7cfd8;--bsh:none}
+.i2-gb{--bg:linear-gradient(135deg,#7fd3f7,#3fb2ee)} .i2-gb.dark{--bg:#2c4a63} .i2-gb.locked{--bg:#d5dbe2} .i2-gb.off{--bg:#e3e7ec}
+.pill{--bg:rgba(255,255,255,.9)}
+.frm{border-radius:12px}.frm-b{border-radius:9px;overflow:hidden}
+.bc .pf{clip-path:none;border-radius:9px}.bc .pi{border-radius:6px}
+.seg button,.sq,.sortdd,.tab{border-radius:7px}
+.ftag .pos{border-radius:4px}.ftag .at{border-radius:3px}
+.fpl,.fmini .mp{border-radius:8px}.fmini .pic,.fmini .pic > div{border-radius:7px}
+.ov-card{border-radius:12px}
+.ft{border-radius:0 9px 9px 0}.ft.on{clip-path:none;border-radius:0 10px 10px 0}
+.ftog{border-radius:0 9px 9px 0}.ftog .tabk{border-radius:4px}
+.fside .tile div,.i2-tools div{clip-path:none;border-radius:10px}
+.work-btn{clip-path:none;border-radius:16px 0 0 0}
+.menubar:before{clip-path:none;border-radius:12px}
+.sicon div{border-radius:8px}
+.i2-panel{border-radius:12px;overflow:hidden}
+.i2-blk{border-radius:9px}.i2-sh{border-radius:6px}.i2-sh .det{border-radius:5px}
+.i2-blk.stat .grid{border-radius:6px}
+.i2-sk,.i2-wp,.i2-eq,.i2-wt{border-radius:9px}.i2-eq .tier{border-radius:3px}
+.i2-name{border-radius:10px}.i2-chips .ck{border-radius:4px}.i2-chips .g i{border-radius:4px}
+.i2-sup,.i2-select{border-radius:8px}
+.pop{border-radius:14px;overflow:hidden}.toast{border-radius:10px}.cool-box{border-radius:14px}
+.badge-sup,.badge-na,.newb{border-radius:4px}.ph-label{border-radius:4px}.tip{border-radius:6px}.help{border-radius:5px}
+.pvp-cap{border-radius:6px}.lv-badge{border-radius:0 0 12px 0}
+
+/* ---------- SCR-02 지원 항목 (학생 정보형) ---------- */
+.sr .frm-b{padding:0;background:#eef3f7}
+.sg{position:absolute;inset:0;padding:10px;display:flex;flex-direction:column;gap:8px}
+.sg.faded{filter:grayscale(1);opacity:.55}
+.sg-row{display:flex;gap:8px;height:90px}
+.sg-b,.sg-c,.sg-wp{position:relative;background:#fff;border-radius:9px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.sg-b{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 16px}
+.sg-b .lb,.sg-c .t{font-size:13px;font-weight:900;font-style:italic;color:#3d5677}
+.sg-b b{font-size:24px;font-weight:900;font-style:italic;color:#22324a;line-height:1.1}
+.sg-b small{position:absolute;right:38px;bottom:9px;font-size:12px;font-weight:800;color:var(--sub)}
+.sg-b .stars{font-size:22px}
+.sg-sk{display:flex;gap:8px;height:170px}
+.sg-c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.sg-c b{font-size:17px;font-weight:900;font-style:italic;color:#22324a;border-top:1px solid #dde5ee;width:76%;text-align:center;padding-top:2px}
+.sg-wt{width:96px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;font-style:italic;color:#2a3d55}
+.sg-wp{flex:1;background:linear-gradient(90deg,#e9f0f7,#d6e3ef);display:flex;align-items:center;gap:14px;padding:0 16px}
+.sg-wp b{font-size:21px;font-weight:900;font-style:italic;color:#22324a}
+.sg-wp .wimg{margin-left:auto;margin-right:30px;font-size:12px;font-weight:800;color:#6c7b8e}
+.sg-na{height:56px;background:#e3e8ee;border-radius:9px;display:flex;align-items:center;gap:6px;padding:0 14px;color:#8d99a8;font-weight:900;font-size:14px}
+.sg-na i{display:block;width:30px;height:30px;border-radius:6px;background:#cfd6de}
+.sg-na em{margin-left:auto;font-style:normal;font-size:13px}
+.sg .on{box-shadow:inset 0 0 0 3px var(--sup)}
+.sg .on b{color:var(--sup-text)}
+.sg .chk{position:absolute;right:7px;top:7px;width:22px;height:22px;font-size:13px}
+.i2-eq.supopen{box-shadow:inset 0 0 0 3px var(--sup)}
+.i2-eq .stag{position:absolute;right:3px;top:3px;background:var(--sup);color:#fff;font-size:10px;font-weight:900;padding:0 4px;border-radius:3px}
+.i2-eq.empty{cursor:pointer}
+.stand.vacant .vc{width:170px;height:300px;border:3px dashed #9fbbe0;border-radius:90px 90px 16px 16px;display:flex;align-items:center;justify-content:center;color:#7f9cc2;font-size:54px;font-weight:300;background:rgba(255,255,255,.35)}
+.fmini.vacant .pic > div{background:#e8eef5;color:#9fb0c3;font-size:26px;align-items:center}
+
+.i2-eq.lk.gear{background:#f1f5f9}
+.i2-eq .lkov{position:absolute;inset:0;background:rgba(30,38,50,.72);border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:1px}
+.i2-eq .lkov b{font-size:13px;font-weight:900}.i2-eq .lkov small{font-size:10px;font-weight:800;color:#ffcf8a}
+
+/* ---------- 포트폴리오 삽입 모드 ---------- */
+body.m-embed{background:transparent;overflow:hidden}
+body.m-embed .page-head,body.m-embed .panel{display:none}
+body.m-embed .page{padding:0;display:block}
+body.m-demo .page-head{display:none}
+body.m-demo .page{padding:10px}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="stage-col">
+    <div class="page-head">
+      <h1>블루 아카이브 · 특별 당번 동작 목업 (Phase 3 검토용 · 인게임 UI 반영 2차)</h1>
+      <p>게임 화면(16:9)은 명세의 계산식과 상태 전이를 실제로 실행합니다. 서버 처리·서버 시간·연결 끊김은 브라우저 안에서 흉내 낸 시뮬레이션이며, 실제 서버 검증이나 보안을 구현하지 않았습니다. 이름·일러스트·포지션은 [대괄호] 플레이스홀더, 수치는 가정값 샘플입니다.</p>
+    </div>
+    <div id="stageWrap"><div id="frame"></div></div>
+  </div>
+  <aside class="panel" id="panel"></aside>
+</div>
+
+<script>
+/* =========================================================
+   1. 고정 설정 데이터 (Sup_Rule) · 스트링
+   ========================================================= */
+const RULE = {
+  rule_id:'SUP_DEFAULT', unlock_stage_id:'8-5', level_mode:'ACCOUNT_LEVEL',
+  star_grade:5, ex_skill_lv:5, basic_skill_lv:10, enhanced_skill_lv:10, sub_skill_lv:10,
+  weapon_star:1, weapon_lv:30, cooldown_sec:86400,
+  first_reward_item_id:'ITEM_SUP_RESET', first_reward_count:5
+};
+const ITEM_NAME = '당번 즉시 교대권';
+const STR = {
+  SUP_LOCKED_HINT:'임무 8-5를 클리어하면 해금됩니다.',
+  SUP_UNLOCK_DESC:'학생 1명을 특별 당번으로 임명할 수 있습니다. 임명한 학생은 레벨·신비 해방·스킬·고유무기가 지원 기준까지 강화됩니다.',
+  SUP_UNLOCK_WHERE:'로비의 [학생] 메뉴에서 이용할 수 있습니다.',
+  SUP_SLOT_EMPTY:'특별 당번을 임명해 주세요.',
+  SUP_REGISTER_CONFIRM:'임명하면 레벨·신비 해방·스킬·고유무기가 지원 기준까지 강화됩니다. 임명 중에는 직접 육성이 잠기며, 전술 대항전에는 적용되지 않습니다. 해제하면 원래 능력치로 돌아가고 24시간 동안 새 학생을 임명할 수 없습니다. 임명하시겠습니까?',
+  SUP_NO_CHANGE_WARN:'이 학생은 지원으로 바뀌는 능력치가 없습니다.',
+  SUP_FIRST_REWARD:'첫 임명 보상으로 {item_name} {count}개를 획득했습니다.',
+  SUP_RELEASE_CONFIRM:'해제하면 원래 능력치로 돌아가며 편성은 유지됩니다. 24시간 동안 새 학생을 임명할 수 없습니다. 해제하시겠습니까?',
+  SUP_RESET_CONFIRM:'{item_name} 1개를 사용해 대기 시간을 초기화하시겠습니까? (보유 {count}개)',
+  SUP_BTN_RESET:'초기화', SUP_BTN_REGISTER:'임명', SUP_BTN_RELEASE:'해제',
+  SUP_RESET_EMPTY:'보유 0',
+  SUP_ERR_COOLDOWN:'아직 임명할 수 없습니다.',
+  SUP_ERR_STATE:'상태가 변경되었습니다. 화면을 갱신합니다.',
+  SUP_ERR_NETWORK:'연결이 끊겼습니다. 최신 상태를 다시 불러옵니다.',
+  SUP_GROWTH_LOCKED:'특별 당번 학생은 직접 육성할 수 없습니다. 해제 후 이용해 주세요.',
+  SUP_BADGE:'당번', SUP_PVP_NA:'지원 미적용',
+  SUP_RELEASE_EQUIP_WARN:'지원 레벨로 열린 장비 칸은 다시 잠깁니다. 장착한 장비는 그대로 유지되며, 학생 레벨이 해금 레벨에 도달하면 다시 적용됩니다.',
+  SUP_EQUIP_INACTIVE:'효과 미적용',
+  SUP_CARD_IDLE:'학생 1명을 특별 당번으로 임명할 수 있습니다.',
+  SUP_CARD_ASSIGNED:'임명 중: {name}',
+  SUP_CARD_COOLDOWN:'임명 대기 {time}',
+  SUP_SELECT_GUIDE:'특별 당번으로 임명할 학생 1명을 선택하세요.',
+  MOCK_OUT:'목업 범위 외 기능입니다.'
+};
+const fmtStr = (k, o={}) => STR[k].replace(/\{(\w+)\}/g, (_, x) => o[x] ?? '');
+
+/* =========================================================
+   2. 샘플 데이터 (가정값) · 시뮬레이션 서버 DB
+   ========================================================= */
+const STUDENTS_INIT = [
+  {id:10010,key:'A',role:'STRIKER',lv:12,star:3,skills:[2,4,3,1],weapon:null,equip:['T1','T1',null],bond:3},
+  {id:10011,key:'B',role:'STRIKER',lv:30,star:4,skills:[3,10,7,5],weapon:null,equip:['T2','T2','T1'],bond:8},
+  {id:10012,key:'C',role:'STRIKER',lv:35,star:5,skills:[5,10,10,10],weapon:{star:2,lv:20},equip:['T3','T3','T2'],bond:15},
+  {id:10013,key:'D',role:'STRIKER',lv:28,star:3,skills:[1,3,2,1],weapon:null,equip:['T1',null,null],bond:2},
+  {id:10014,key:'E',role:'SPECIAL',lv:33,star:4,skills:[4,8,6,6],weapon:null,equip:['T2','T2','T2'],bond:6},
+  {id:10015,key:'F',role:'SPECIAL',lv:20,star:2,skills:[1,2,1,1],weapon:null,equip:['T1','T1',null],bond:1}
+];
+const clone = o => JSON.parse(JSON.stringify(o));
+function freshDB(){
+  return {
+    account:{user_id:100231, level:35, cleared85:false},
+    slot:{student_id:null, cooldown_end_at:null, first_reward_claimed:false},   // User_Support_Slot
+    items:0,                                                                       // 인벤토리 ITEM_SUP_RESET 수량
+    guide:{popupSeen:false, cardFxPlayed:false, highlightCleared:false},           // 기존 가이드 저장 영역 사용 가정
+    students:clone(STUDENTS_INIT),
+    logs:[], logSeq:1                                                              // Sup_Log
+  };
+}
+let db = freshDB();
+let view = clone(db);
+const net = {dropNext:false, noLock:false, skew:false};
+const SKEW_MS = 20000;
+const DELAY_MS = 400;
+const serverNow = () => Date.now();
+const clientNow = () => Date.now() + (net.skew ? SKEW_MS : 0);
+function refetch(){ view = clone(db); }
+
+function slog(type, sid){
+  db.logs.push({log_id:db.logSeq++, user_id:db.account.user_id, event_type:type, student_id:sid,
+    account_level:db.account.level, last_cleared_stage:db.account.cleared85 ? '8-5' : '8-4',
+    created_at:new Date(serverNow()).toTimeString().slice(0,8)});
+}
+function serverApply(kind, p){
+  const s = db.slot, now = serverNow();
+  if(kind === 'register'){
+    if(!db.account.cleared85) return {ok:false, code:'STATE'};
+    if(s.student_id !== null) return {ok:false, code:'STATE'};
+    if(s.cooldown_end_at && now < s.cooldown_end_at) return {ok:false, code:'COOLDOWN'};
+    if(!db.students.some(x => x.id === p.id)) return {ok:false, code:'STATE'};
+    s.cooldown_end_at = null; s.student_id = p.id;
+    let reward = false;
+    if(!s.first_reward_claimed){ s.first_reward_claimed = true; db.items += RULE.first_reward_count; reward = true; }
+    slog('REGISTER', p.id);
+    return {ok:true, reward};
+  }
+  if(kind === 'release'){
+    if(s.student_id === null) return {ok:false, code:'STATE'};
+    const id = s.student_id;                                             // 장비는 해제 불가: 장착 상태 그대로 유지
+    s.student_id = null; s.cooldown_end_at = now + RULE.cooldown_sec * 1000;
+    slog('RELEASE', id);
+    return {ok:true};
+  }
+  if(kind === 'reset'){
+    if(s.student_id !== null || !s.cooldown_end_at || now >= s.cooldown_end_at) return {ok:false, code:'STATE'};
+    if(db.items < 1) return {ok:false, code:'STATE'};
+    db.items -= 1; s.cooldown_end_at = null;
+    slog('RESET', null);
+    return {ok:true};
+  }
+  return {ok:false, code:'STATE'};
+}
+function serverCall(kind, p){
+  return new Promise(res => setTimeout(() => {
+    const r = serverApply(kind, p);
+    if(net.dropNext){ net.dropNext = false; res({ok:false, code:'NETWORK'}); return; }
+    res(r);
+  }, DELAY_MS));
+}
+
+/* =========================================================
+   3. 유효 스펙 계산 (원본은 수정하지 않음)
+   ========================================================= */
+function calc(st, forceAssigned){
+  const o = {lv:st.lv, star:st.star, skills:st.skills.slice(), weapon:st.weapon ? {...st.weapon} : null};
+  const assigned = forceAssigned || view.slot.student_id === st.id;
+  if(!assigned) return {...o, assigned:false, orig:o, ch:{lv:false, star:false, skills:[false,false,false,false], weapon:false}};
+  const lv = Math.max(st.lv, view.account.level);
+  const star = Math.max(st.star, RULE.star_grade);
+  const sup = [RULE.ex_skill_lv, RULE.basic_skill_lv, RULE.enhanced_skill_lv, RULE.sub_skill_lv];
+  const skills = st.skills.map((v,i) => Math.max(v, sup[i]));
+  const ow = st.weapon || {star:0, lv:0};
+  const keepOrig = ow.star > RULE.weapon_star || (ow.star === RULE.weapon_star && ow.lv >= RULE.weapon_lv);
+  const weapon = keepOrig ? o.weapon : {star:RULE.weapon_star, lv:RULE.weapon_lv};
+  return {lv, star, skills, weapon, assigned:true, orig:o,
+    ch:{lv:lv !== st.lv, star:star !== st.star, skills:skills.map((v,i) => v !== st.skills[i]), weapon:!keepOrig}};
+}
+function noChange(st){ const e = calc(st, true); return !e.ch.lv && !e.ch.star && !e.ch.weapon && e.ch.skills.every(x => !x); }
+const stu = id => view.students.find(s => s.id === id);
+const nm = st => `[학생 이름 ${st.key}]`;
+const nmS = st => `[이름 ${st.key}]`;
+function slotState(){
+  if(!view.account.cleared85) return 'locked';
+  if(view.slot.student_id !== null) return 'assigned';
+  if(view.slot.cooldown_end_at && clientNow() < view.slot.cooldown_end_at) return 'cooldown';
+  return 'empty';
+}
+function remain(){ return Math.max(0, (view.slot.cooldown_end_at || 0) - clientNow()); }
+function hms(ms){ const t = Math.ceil(ms/1000), h = Math.floor(t/3600), m = Math.floor(t%3600/60), s = t%60; return [h,m,s].map(x => String(x).padStart(2,'0')).join(':'); }
+
+/* =========================================================
+   4. UI 상태
+   ========================================================= */
+const ui = {screen:'lobby', prev:'lobby', overlay:false, popup:null, tab:'ALL', listTab:'ALL', selected:null,
+  detailId:null, detailFrom:'e1', squad:1, fType:'STRIKER', tip:null, busy:false, toast:null, toastTimer:null,
+  lobbyFx:false, cardFx:false, handled:{}, sid:0, lastState:null};
+function toast(k, raw){ ui.toast = raw || STR[k]; clearTimeout(ui.toastTimer); ui.toastTimer = setTimeout(() => { ui.toast = null; render(); }, 2200); render(); }
+
+/* =========================================================
+   5. 그리기 보조 (아이콘은 단순 벡터)
+   ========================================================= */
+const SIL = (h) => `<svg class="sil" viewBox="0 0 100 120" style="height:${h}px;width:${h*100/120}px"><ellipse cx="50" cy="13" rx="17" ry="5" fill="none" stroke-width="3"/><circle cx="50" cy="40" r="21"/><path d="M10 120 C12 82 30 66 50 66 C70 66 88 82 90 120 Z"/></svg>`;
+const CHIBI = (h, c='#9db7d6') => `<svg viewBox="0 0 100 150" style="height:${h}px;width:${h*100/150}px;display:block"><ellipse cx="50" cy="14" rx="20" ry="6" fill="none" stroke="#6ea2e0" stroke-width="3"/><circle cx="50" cy="50" r="30" fill="${c}"/><path d="M26 150 L30 92 Q50 80 70 92 L74 150 Z" fill="${c}"/><rect x="18" y="92" width="10" height="34" fill="${c}"/><rect x="72" y="92" width="10" height="34" fill="${c}"/></svg>`;
+const LOCK = (s=18, c='#fff') => `<svg viewBox="0 0 24 24" width="${s}" height="${s}"><rect x="4" y="10" width="16" height="12" fill="${c}"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="${c}" stroke-width="2.6"/></svg>`;
+const ARROW = `<svg viewBox="0 0 24 24" width="30" height="30"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const I_AP = `<svg viewBox="0 0 24 24" width="24" height="26"><path d="M14 1L4 14h7l-2 9 11-14h-7z" fill="#5fcf3a"/></svg>`;
+const I_CR = `<svg viewBox="0 0 28 22" width="30" height="24"><rect x="2" y="3" width="24" height="16" rx="2" fill="#f5cb2c" transform="rotate(-12 14 11)"/><circle cx="12" cy="12" r="4" fill="#fff" opacity=".7"/></svg>`;
+const I_PY = `<svg viewBox="0 0 24 24" width="24" height="26"><path d="M12 1l9 6v10l-9 6-9-6V7z" fill="#5ab8f2"/><path d="M12 5l5 3.5v7L12 19l-5-3.5v-7z" fill="#bfe5fb"/></svg>`;
+const I_GEAR = `<svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 2l2 3 3-1 1 3 3 1-1 3 2 2-2 2 1 3-3 1-1 3-3-1-2 3-2-3-3 1-1-3-3-1 1-3-2-2 2-2-1-3 3-1 1-3 3 1z" fill="#2a4567"/><circle cx="12" cy="12" r="4" fill="#fff"/></svg>`;
+const I_HOME = `<svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 3L2 12h3v9h5v-6h4v6h5v-9h3z" fill="#2f6fbf"/></svg>`;
+const I_SEARCH = `<svg viewBox="0 0 24 24" width="26" height="26"><circle cx="10" cy="10" r="7" fill="none" stroke="#1f3a5f" stroke-width="3"/><path d="M15 15l6 6" stroke="#1f3a5f" stroke-width="3.4" stroke-linecap="round"/></svg>`;
+const I_SORT = `<svg viewBox="0 0 30 24" width="34" height="26"><path d="M2 5h16M2 12h16M2 19h16" stroke="#1f3a5f" stroke-width="3.4"/><path d="M25 21V4M20 9l5-5 5 5" stroke="#1f3a5f" stroke-width="3" fill="none"/></svg>`;
+const I_PIN = `<svg viewBox="0 0 24 24" width="18" height="18"><path d="M14 2l8 8-3 1-4 4 1 5-2 1-4-5-6 6-1-1 6-6-5-4 1-2 5 1 4-4z" fill="#fff"/></svg>`;
+const I_GUN = `<svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 9h15l3-3 1 1-2 3v2h-6l-2 6H8l1-6H3z" fill="#fff"/></svg>`;
+const I_AIM = `<svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="7" fill="none" stroke="#2a3d55" stroke-width="2.4"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6" stroke="#2a3d55" stroke-width="2.4"/></svg>`;
+const STARB = (n, sup) => `<span class="sbadge ${sup ? 'sup' : ''}"><svg viewBox="0 0 24 24" width="34" height="32"><path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6l-6.4 3.6 1.4-7.2-5.3-5 7.2-.9z" fill="${sup ? 'var(--sup)' : '#bfe3fb'}" stroke="${sup ? '#c66f00' : '#3d9be0'}" stroke-width="1.6"/></svg><b>${n}</b></span>`;
+const starsHtml = n => `<span class="stars">${'★'.repeat(Math.min(n,5))}<span class="e">${'★'.repeat(Math.max(0,5-n))}</span></span>`;
+const wpn = w => w ? `★${w.star} · Lv.${w.lv}` : '없음';
+function geoBg(){ return [[-120,-160,420],[880,-260,520],[300,420,360],[1040,380,300],[560,-120,200]].map(([x,y,s]) => `<div class="geo" style="left:${x}px;top:${y}px;width:${s}px;height:${s}px"></div>`).join(''); }
+function topBar(title, act){
+  return `<button class="back" data-act="${act}" aria-label="뒤로 가기">${ARROW}</button>
+  <div class="topbar"><div class="tb-title">${title}<span class="help" data-act="out">?</span></div>
+  <div class="res2"><span class="ic">${I_AP}[AP]</span><span class="tplus" data-act="out">+</span><span class="sep">/</span>
+  <span class="ic">${I_CR}[크레딧]</span><span class="sep">/</span><span class="ic">${I_PY}[청휘석]</span><span class="tplus" data-act="out">+</span><span class="sep">/</span>
+  <span class="tb-ic" data-act="out">${I_GEAR}</span><span class="sep">/</span><span class="tb-ic" data-act="backLobby" title="로비">${I_HOME}</span></div></div>`;
+}
+function icon(kind){
+  const c = {student:'#2b8ef0', form:'#3d7fd1', cafe:'#e07a8a', sch:'#4aa3df', soc:'#56b7f5', craft:'#8a9bb0', shop:'#4aa3df', gacha:'#7aa7e8'}[kind];
+  if(kind === 'student') return `<svg viewBox="0 0 54 54" width="54" height="54"><rect x="9" y="5" width="36" height="44" fill="#fff" stroke="${c}" stroke-width="3" transform="skewX(-6)"/><circle cx="27" cy="22" r="7" fill="${c}"/><path d="M15 40c2-8 7-10 12-10s10 2 12 10z" fill="${c}"/></svg>`;
+  if(kind === 'form') return `<svg viewBox="0 0 54 54" width="54" height="54"><rect x="6" y="12" width="42" height="30" fill="#fff" stroke="${c}" stroke-width="3"/><path d="M14 34l8-10 6 6 8-12" stroke="${c}" stroke-width="3" fill="none"/></svg>`;
+  return `<svg viewBox="0 0 54 54" width="54" height="54"><rect x="10" y="10" width="34" height="34" fill="#fff" stroke="${c}" stroke-width="3" transform="rotate(8 27 27)"/></svg>`;
+}
+/* 편성형 이름판: 포지션 태그 + 성급 배지 + Lv + 이름 */
+function plate(s, e, opt={}){
+  const pvp = opt.pvp, show = pvp ? e.orig : e;
+  const supOn = e.assigned && !pvp;
+  return `<div class="ftag"><span class="pos"><span>${I_AIM}</span><span>[포지션]</span></span><span class="at" style="background:#8fa5bf"></span><span class="at" style="background:#b5c3d3"></span></div>
+    <div class="fpl ${supOn ? 'sup' : ''}" style="${opt.w ? `width:${opt.w}px` : ''}"><div class="in">${STARB(show.star, supOn && e.ch.star)}<span class="flv ${supOn && e.ch.lv ? 'sup' : ''}">Lv.${show.lv}</span><span class="fnm">${opt.short ? nmS(s) : nm(s)}</span></div>
+    ${e.assigned ? `<div class="bd"><span class="badge-sup">${STR.SUP_BADGE}</span>${pvp ? `<span class="badge-na">${STR.SUP_PVP_NA}</span>` : ''}</div>` : ''}</div>`;
+}
+
+/* ---------- SCR-01 로비 ---------- */
+function rLobby(){
+  const hl = view.account.cleared85 && !view.guide.highlightCleared;
+  const m = [['cafe','카페'],['sch','스케줄'],['student','학생'],['form','편성'],['soc','소셜'],['craft','제조'],['shop','상점'],['gacha','모집']];
+  return `<div class="lobby">
+    <div class="lobby-ill"><span class="ph-label">[메모리얼 로비 일러스트]</span>${SIL(440)}</div>
+    <div class="lv-badge"><div class="lv">Lv.<b>${view.account.level}</b></div><div><div class="nm">[선생님 이름]</div><div class="exp"></div></div></div>
+    <div class="lres"><span class="pill">${I_AP}[AP]</span><span class="pill">${I_CR}[크레딧]</span><span class="pill">${I_PY}[청휘석]</span></div>
+    <div class="side-icons">${['공지','모모톡','미션','청휘석구입'].map(t => `<div class="sicon" data-act="out"><div></div>${t}</div>`).join('')}</div>
+    <div class="menubar">${m.map(([k,t]) => {
+      const live = k === 'student' || k === 'form';
+      const cls = ['mitem', live ? '' : 'off', k === 'student' && hl ? 'hl' : '', k === 'student' && ui.lobbyFx ? 'fx' : ''].join(' ');
+      return `<div class="${cls}" data-act="${k === 'student' ? 'openMenu' : k === 'form' ? 'goForm' : 'out'}">${k === 'student' && hl ? '<span class="newb">NEW</span>' : ''}<div class="mi">${icon(k)}</div><span>${t}</span></div>`;
+    }).join('')}</div>
+    <div class="work-btn" data-act="out">업무</div>
+  </div>`;
+}
+
+/* ---------- SCR-01b 학생 메뉴 선택 ---------- */
+function rMenu(){
+  const st = slotState(), locked = st === 'locked';
+  const hl = !locked && !view.guide.highlightCleared;
+  let desc = STR.SUP_CARD_IDLE, cls = 'desc';
+  if(locked) desc = STR.SUP_LOCKED_HINT;
+  else if(st === 'assigned'){ desc = fmtStr('SUP_CARD_ASSIGNED', {name:nm(stu(view.slot.student_id))}); cls += ' st'; }
+  else if(st === 'cooldown'){ desc = STR.SUP_CARD_COOLDOWN.replace('{time}', `<span data-timer>${hms(remain())}</span>`); cls += ' st'; }
+  return `<div class="ov" data-act="closeMenu">
+    <div class="ov-title">${icon('student')}학생</div>
+    <div class="ov-line" style="top:226px"></div><div class="ov-line" style="top:566px"></div>
+    <div class="ov-cards">
+      <div class="ov-card" data-act="goList"><div class="in"><h2>학생 목록</h2><div class="desc">학생을 확인하고 육성할 수 있습니다.</div></div><div class="vis">${SIL(86)}${SIL(70)}${SIL(80)}</div></div>
+      <div class="ov-card ${locked ? 'locked' : ''} ${hl ? 'hl' : ''} ${ui.cardFx ? 'fx' : ''}" data-act="goSup">
+        ${hl ? '<span class="newb">NEW</span>' : ''}
+        <div class="in"><h2>특별 당번</h2><div class="${cls}">${desc}</div></div>
+        <div class="vis">${SIL(90)}</div>
+        ${locked ? `<div class="lockov">${LOCK(64)}</div>` : ''}
+        ${ui.cardFx ? `<div class="fxlock">${LOCK(64)}</div>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- SCR-02 특별 당번 ---------- */
+function supGrid(st){
+  let v;
+  if(st === 'assigned'){ const s = stu(view.slot.student_id), e = calc(s); v = {lv:e.lv, star:e.star, sk:e.skills, w:e.weapon, ch:e.ch, role:s.role}; }
+  else v = {lv:view.account.level, star:RULE.star_grade, sk:[RULE.ex_skill_lv, RULE.basic_skill_lv, RULE.enhanced_skill_lv, RULE.sub_skill_lv], w:{star:RULE.weapon_star, lv:RULE.weapon_lv}, ch:null, role:'STRIKER'};
+  const on = f => v.ch && f;
+  const mk = f => on(f) ? '<span class="chk">✓</span>' : '';
+  const skn = ['EX 스킬','기본 스킬','강화 스킬','서브 스킬'], skMax = [5,10,10,10];
+  const lvNote = st === 'assigned' ? '계정 레벨 동기화' : '계정 레벨까지';
+  return `<div class="sg ${st === 'cooldown' ? 'faded' : ''}">
+    <div class="sg-row">
+      <div class="sg-b ${on(v.ch?.lv) ? 'on' : ''}"><span class="lb">레벨</span><b>Lv.${v.lv}</b><small>${lvNote}</small>${mk(v.ch?.lv)}</div>
+      <div class="sg-b ${on(v.ch?.star) ? 'on' : ''}"><span class="lb">신비 해방</span><span class="stars">${'★'.repeat(v.star)}</span>${mk(v.ch?.star)}</div>
+    </div>
+    <div class="sg-sk">${skn.map((n,i) => `<div class="sg-c ${on(v.ch?.skills[i]) ? 'on' : ''}"><span class="t">${n}</span>${HEX(v.role === 'STRIKER' ? '#9b3fb5' : '#c0303c')}<b>${v.sk[i] >= skMax[i] ? 'MAX' : 'Lv.' + v.sk[i]}</b>${mk(v.ch?.skills[i])}</div>`).join('')}</div>
+    <div class="sg-row w"><div class="sg-wt">고유무기</div><div class="sg-wp ${on(v.ch?.weapon) ? 'on' : ''}"><b>${v.w ? `★${v.w.star}` : '-'}</b><b>${v.w ? `Lv.${v.w.lv}` : ''}</b><span class="wimg">[고유무기 이미지]</span>${mk(v.ch?.weapon)}</div></div>
+  </div>`;
+}
+function rS02(){
+  const st = slotState();
+  let stage = '', sub = '', foot = '';
+  const ticket = `<div class="ticket"><span class="tkic"></span>${ITEM_NAME} <span style="color:var(--sup-text)">${view.items}</span></div>`;
+  if(st === 'empty'){
+    stage = `<div class="s02-stage tap" data-act="goSelect"><div class="empty-slot"><div class="plus">+</div>${STR.SUP_SLOT_EMPTY}</div></div>`;
+    sub = '임명 시 적용 기준';
+    foot = `${ticket}<button class="act-btn btn-y" data-act="goSelect">${STR.SUP_BTN_REGISTER}</button>`;
+  } else if(st === 'assigned'){
+    const s = stu(view.slot.student_id), e = calc(s);
+    stage = `<div class="s02-stage tap" data-act="goDetail" data-id="${s.id}"><span class="ph-label">[학생 SD 모델]</span>
+      <div class="stand" style="left:212px;top:34px">${CHIBI(380)}<div class="shadow"></div><div style="margin-top:22px">${plate(s, e, {w:260})}</div></div>
+      <div class="s02-hint">터치하여 학생 정보 보기</div></div>`;
+    sub = '✓ 지원으로 바뀐 항목';
+    foot = `${ticket}<button class="act-btn btn-w" data-act="askRelease">${STR.SUP_BTN_RELEASE}</button>`;
+  } else if(st === 'cooldown'){
+    stage = `<div class="s02-stage cool"><div class="stand" style="left:212px;top:34px">${CHIBI(380,'#8d97a5')}<div class="shadow"></div></div>
+      <div class="cool-box">${LOCK(34)}<div class="t1">임명 대기 중</div><div class="tm" data-timer>${hms(remain())}</div><div class="t2">대기 시간이 끝나면 새 학생을 임명할 수 있습니다.</div></div></div>`;
+    sub = '대기 중에는 지원 미적용';
+    const can = view.items >= 1;
+    foot = `${ticket}<button class="act-btn btn-b" data-act="askReset" ${can ? '' : 'disabled'}>${STR.SUP_BTN_RESET}${can ? '' : `<small>${STR.SUP_RESET_EMPTY}</small>`}</button>`;
+  }
+  return `<div class="scr">${geoBg()}${topBar('특별 당번','backLobby')}
+    ${stage}
+    <div class="frm sr"><div class="frm-h"><span class="tkic" style="width:28px;height:20px"></span><span class="frm-title">지원 항목</span><span class="sub">${sub}</span></div>
+      <div class="frm-b">${supGrid(st)}</div></div>
+    <div class="sr-foot">${foot}</div>
+  </div>`;
+}
+
+/* ---------- 학생 리스트 (SCR-03 · SCR-E1, 인게임 학생 리스트 재사용) ---------- */
+function bcard(s, mode){
+  const e = calc(s);
+  const sel = mode === 'select' && ui.selected === s.id;
+  const sup = mode === 'list' && e.assigned;
+  return `<div class="bc ${sel ? 'sel' : ''} ${sup ? 'sup' : ''}" data-act="${mode === 'select' ? 'pick' : 'goDetail'}" data-id="${s.id}">
+    <div class="pf"><div class="pi"><span class="pin">${I_PIN}</span>${sel ? '<span class="selmark">✓</span>' : sup ? `<span class="bsup badge-sup">${STR.SUP_BADGE}</span>` : '<span class="ndot"></span>'}
+      ${SIL(150)}<span class="lvt ${sup && e.ch.lv ? 'sup' : ''}">Lv.${e.lv}</span>${e.star >= 5 ? `<span class="wb">${I_GUN}</span>` : ''}
+      <div class="stp">${'<span class="stars">' + '★'.repeat(e.star) + '</span>'}</div></div></div>
+    <div class="bn"><span>${nm(s)}</span></div></div>`;
+}
+const byLv = (a,b) => calc(b).lv - calc(a).lv || a.id - b.id;
+function listFrame(title, tab, tabAct, cards, foot){
+  return `<div class="frm" style="left:16px;right:16px;top:62px;bottom:0">
+    <div class="frm-h"><span>${icon('student')}</span><span class="frm-title">${title}</span>
+      <div class="seg">${[['ALL','All',''],['STRIKER','STRIKER','st'],['SPECIAL','SPECIAL','sp']].map(([k,t,c]) => `<button class="${c} ${tab === k ? 'on' : ''}" data-act="${tabAct}" data-tab="${k}"><span>${t}</span></button>`).join('')}</div>
+      <div class="sq" data-act="out">${I_SEARCH}</div><div class="sortdd" data-act="out"><span>레벨</span></div><div class="sq" data-act="out" style="width:120px">${I_SORT}</div></div>
+    <div class="frm-b"><div class="bgrid">${cards}</div>${foot || ''}</div></div>`;
+}
+function rS03(){
+  const list = view.students.filter(s => ui.tab === 'ALL' || s.role === ui.tab).sort(byLv);
+  const foot = `<div class="bl-foot"><span class="g">${STR.SUP_SELECT_GUIDE}</span><button class="btn btn-w" data-act="cancelSelect">취소</button><button class="btn btn-y" data-act="askRegister" ${ui.selected ? '' : 'disabled'}>선택완료</button></div>`;
+  return `<div class="scr">${geoBg()}${topBar('특별 당번','cancelSelect')}${listFrame('학생 선택', ui.tab, 'tab', list.map(s => bcard(s,'select')).join(''), foot)}</div>`;
+}
+function rE1(){
+  const list = view.students.filter(s => ui.listTab === 'ALL' || s.role === ui.listTab).sort(byLv);
+  return `<div class="scr">${geoBg()}${topBar('학생','backLobby')}${listFrame('학생 리스트', ui.listTab, 'ltab', list.map(s => bcard(s,'list')).join(''))}</div>`;
+}
+
+/* ---------- SCR-E2 학생 정보 (인게임 학생 정보 화면 구조) ---------- */
+const EQ_UNLOCK = [1, 10, 20];   // 장비 슬롯 해금 레벨 (인게임 캡처 기준)
+const HEX = (c) => `<svg viewBox="0 0 40 44" width="44" height="48"><path d="M20 2l17 10v20L20 42 3 32V12z" fill="${c}" stroke="#fff" stroke-width="2"/><path d="M13 22h14M20 15v14" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>`;
+function rE2(){
+  const s = stu(ui.detailId), e = calc(s), lock = e.assigned;
+  const tipOf = (k, orig) => ui.tip === k ? `<span class="tip">원래 수치: ${orig}</span>` : '';
+  const val = (k, txt, ch, orig) => ch ? `<span class="chg" data-act="tip" data-k="${k}">${txt}<i>▲</i>${tipOf(k, orig)}</span>` : txt;
+  const gBtn = (t, cls='') => lock
+    ? `<div class="i2-gb locked ${cls}" data-act="locked">${LOCK(22,'#7d8896')}<span>${t}</span></div>`
+    : `<div class="i2-gb ${cls}" data-act="out"><span>${t}</span></div>`;
+  const skn = ['EX 스킬','기본 스킬','강화 스킬','서브 스킬'], skMax = [5,10,10,10];
+  const skTxt = (v,i) => v >= skMax[i] ? 'MAX' : `Lv.${v}`;
+  const roleCol = s.role === 'STRIKER' ? 'var(--red)' : 'var(--spblue)';
+  const hasW = !!e.weapon;
+  const weapon = hasW
+    ? `<div class="i2-wp ${e.ch.weapon ? 'sup' : ''}"><span class="wlv">${val('wp', `Lv.${e.weapon.lv}`, e.ch.weapon, wpn(s.weapon))}</span><span class="wimg">[고유무기 이미지]</span><span class="wst">${'★'.repeat(e.weapon.star)}</span></div>`
+    : `<div class="i2-wp none">${LOCK(26)}<span class="wreq">★ 5</span><span class="wimg" style="color:#8d97a5">[고유무기 이미지]</span></div>`;
+  const eq = EQ_UNLOCK.map((req,i) => {
+    if(e.lv < req) return s.equip[i]   // 해금 판정은 유효 레벨 기준. 장비는 해제 불가 → 잠긴 칸에도 장착 유지, 효과만 미적용
+      ? `<div class="i2-eq lk gear"><span class="eimg">[장비]</span><b class="tier">${s.equip[i]}</b><span class="lkov">${LOCK(18)}<b>Lv.${req}</b><small>${STR.SUP_EQUIP_INACTIVE}</small></span></div>`
+      : `<div class="i2-eq lk">${LOCK(20)}<b>Lv.${req}</b></div>`;
+    const sup = s.lv < req;                                                              // 지원 레벨로 열린 칸
+    const it = s.equip[i], tag = sup ? '<span class="stag">지원 해금</span>' : '';
+    return it ? `<div class="i2-eq ${sup ? 'supopen' : ''}">${tag}<span class="eimg">[장비]</span><b class="tier">${it}</b></div>` : `<div class="i2-eq empty ${sup ? 'supopen' : ''}" data-act="equip" data-i="${i}">${tag}+</div>`;
+  }).join('');
+  const order = view.students.slice().sort(byLv), idx = order.findIndex(x => x.id === s.id);
+  return `<div class="scr i2">
+    <div class="i2-bg"><span class="ph-label" style="left:auto;right:640px;top:64px">[학생 배경]</span></div>
+    <div class="i2-ill"><span class="ph-label">[학생 일러스트]</span>${SIL(540)}</div>
+    ${topBar('학생','backDetail')}
+    <div class="i2-arrow" style="left:12px" data-act="sib" data-d="-1"><svg viewBox="0 0 24 40" width="24" height="40"><path d="M18 4L6 20l12 16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="i2-arrow" style="right:12px" data-act="sib" data-d="1"><svg viewBox="0 0 24 40" width="24" height="40"><path d="M6 4l12 16L6 36" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+    ${lock ? `<div class="i2-sup"><span class="badge-sup">${STR.SUP_BADGE}</span> 특별 당번 지원 적용 중</div>` : `<div class="i2-select" data-act="out">★ 셀렉트</div>`}
+    <div class="i2-name ${lock ? 'sup' : ''}">
+      <div class="r1"><span class="heart"><svg viewBox="0 0 24 22" width="30" height="28"><path d="M12 21C5 15 1 11 1 6.5A5.5 5.5 0 0 1 12 4a5.5 5.5 0 0 1 11 2.5C23 11 19 15 12 21z" fill="#ff8fb5" stroke="#fff" stroke-width="1.6"/></svg><b>${s.bond}</b></span>
+        <span class="nm">${nm(s)}</span>
+        <span class="st">${e.ch.star ? `<span class="chg" data-act="tip" data-k="star"><span class="stars">${'★'.repeat(e.star)}</span><i>▲</i>${tipOf('star', `★${s.star}`)}</span>` : `<span class="stars">${'★'.repeat(e.star)}</span>`}</span>
+        <span class="role" style="color:${roleCol}">${s.role}</span></div>
+      <div class="r2"><span class="lv">${val('lv', `Lv.${e.lv}`, e.ch.lv, `Lv.${s.lv}`)}</span><span class="exp"><span>[경험치]</span></span></div>
+    </div>
+    <div class="i2-chips">
+      <div class="col"><span class="ck w">${I_AIM}[역할]</span><span class="ck n">[포지션]</span></div>
+      <div class="col"><span class="ck t">[공격 타입]</span><span class="ck t2">[방어 타입]</span></div>
+      <div class="col g">${'<i></i>'.repeat(3)}${'<i class="f"></i>'.repeat(3)}</div>
+    </div>
+    <div class="i2-tools">${[0,1,2].map(() => `<div data-act="out"></div>`).join('')}</div>
+
+    <div class="i2-panel">
+      <div class="i2-tabs"><div class="on">기본 정보</div>
+        <div class="${lock ? 'lk' : ''}" data-act="${lock ? 'locked' : 'out'}">${lock ? LOCK(18,'#cfd8e3') : ''}레벨 업</div>
+        <div class="${lock ? 'lk' : ''}" data-act="${lock ? 'locked' : 'out'}">${lock ? LOCK(18,'#cfd8e3') : ''}신비 해방</div></div>
+      <div class="i2-body">
+        <div class="i2-blk stat">
+          <div class="i2-sh">능력치<span class="det" data-act="out">${I_SEARCH} 상세</span></div>
+          <div class="grid"><span>최대체력 <b>[수치]</b></span><span>공격력 <b>[수치]</b></span><span>방어력 <b>[수치]</b></span><span>치유력 <b>[수치]</b></span></div>
+          ${lock ? `<div class="i2-gb locked" data-act="locked">${LOCK(22,'#7d8896')}<span>능력 개방</span></div>` : (s.star >= 5 && s.weapon && s.weapon.star >= 1 && s.lv >= 90) ? `<div class="i2-gb" data-act="out"><span>능력<br>개방</span></div>` : `<div class="i2-gb dark" data-act="out">${LOCK(22,'#cfd8e3')}<span>능력 개방</span></div>`}
+        </div>
+        <div class="i2-blk sk">
+          ${skn.map((n,i) => `<div class="i2-sk"><div class="t">${n}</div>${HEX(s.role === 'STRIKER' ? '#9b3fb5' : '#c0303c')}<div class="v">${val('sk'+i, skTxt(e.skills[i],i), e.ch.skills[i], `Lv.${s.skills[i]}`)}</div></div>`).join('')}
+          ${gBtn('스킬<br>성장','tall')}
+        </div>
+        <div class="i2-blk wp"><div class="i2-wt">[무기 종류]</div>${weapon}${hasW || lock ? gBtn('무기<br>성장') : `<div class="i2-gb off"><span>무기<br>성장</span></div>`}</div>
+        <div class="i2-blk eqr">${eq}<div class="i2-eq ex">EMPTY</div><div class="i2-gb wide" data-act="out"><span>장비 성장</span></div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- SCR-E3 편성 (인게임 편성 화면 구조) ---------- */
+function rE3(){
+  const pvp = ui.squad === 'pvp';
+  const strikers = [10010,10011,10012,10013].map(stu), specials = [10014,10015].map(stu);
+  const main = ui.fType === 'STRIKER' ? strikers : specials, other = ui.fType === 'STRIKER' ? specials : strikers;
+  const xs = main.length === 4 ? [240,452,664,876] : [400,736];
+  const vac = ui.squad !== 1 && !pvp;                                        // 2~4부대는 빈 부대
+  if(vac){
+    const n = ui.fType === 'STRIKER' ? 4 : 2, xs2 = n === 4 ? [240,452,664,876] : [400,736];
+    const vs = xs2.map(x => `<div class="stand vacant" style="left:${x+15}px;top:170px;width:170px" data-act="vacant"><div class="vc">+</div><div class="shadow"></div></div>`).join('');
+    const vm = [0,1,2,3].slice(0, ui.fType === 'STRIKER' ? 2 : 4).map(() => `<div class="fmini vacant" data-act="vacant"><div class="pic"><div>+</div></div></div>`).join('');
+    return `<div class="scr">${geoBg()}${topBar('편성','backLobby')}
+      <div class="ftabs">${[1,2,3,4].map(k => `<div class="ft ${ui.squad === k ? 'on' : ''}" data-act="squad" data-sq="${k}">${k}부대</div>`).join('')}
+      <div class="ft pvp" data-act="squad" data-sq="pvp">전술 대항전</div><div class="ft-note">목업 확인용 (실제: 전술 대항전 메뉴)</div></div>
+      ${vs}<div class="fbottom">${vm}</div>
+      <div class="ftog" data-act="ftype"><span class="tabk">Tab</span>⟲ <span style="color:${ui.fType === 'STRIKER' ? 'var(--red)' : 'var(--spblue)'}">${ui.fType}</span></div>
+      <div class="fside">${['빠른 편성','시작 스킬','부대 정보','프리셋'].map(t => `<div class="tile" data-act="out"><div>${icon('form')}</div><span>${t}</span></div>`).join('')}</div></div>`;
+  }
+  const stands = main.map((s,i) => { const e = calc(s); return `<div class="stand" style="left:${xs[i]}px;top:150px;width:200px">${CHIBI(330)}<div class="shadow"></div><div style="margin-top:14px">${plate(s, e, {pvp, w:200, short:true})}</div></div>`; }).join('');
+  const minis = other.map(s => { const e = calc(s), show = pvp ? e.orig : e, supOn = e.assigned && !pvp;
+    return `<div class="fmini"><div class="pic"><div>${SIL(64)}</div></div><div class="mp ${supOn ? 'sup' : ''}">${STARB(show.star, supOn && e.ch.star)}<span class="flv ${supOn && e.ch.lv ? 'sup' : ''}" style="font-size:16px">Lv.${show.lv}</span></div></div>`; }).join('');
+  return `<div class="scr">${geoBg()}${topBar('편성','backLobby')}
+    <div class="ftabs">${[1,2,3,4].map(n => `<div class="ft ${ui.squad === n ? 'on' : ''}" data-act="squad" data-sq="${n}">${n}부대</div>`).join('')}
+      <div class="ft pvp ${pvp ? 'on' : ''}" data-act="squad" data-sq="pvp">전술 대항전</div><div class="ft-note">목업 확인용 (실제: 전술 대항전 메뉴)</div></div>
+    ${pvp ? `<div class="pvp-cap">전술 대항전 방어 편성 · 특별 당번 학생도 원본 능력치로 출전</div>` : ''}
+    ${stands}
+    <div class="fbottom">${minis}</div>
+    <div class="ftog" data-act="ftype"><span class="tabk">Tab</span>⟲ <span style="color:${ui.fType === 'STRIKER' ? 'var(--red)' : 'var(--spblue)'}">${ui.fType}</span></div>
+    <div class="fside">${['빠른 편성','시작 스킬','부대 정보','프리셋'].map(t => `<div class="tile" data-act="out"><div>${icon('form')}</div><span>${t}</span></div>`).join('')}</div>
+  </div>`;
+}
+
+/* ---------- 팝업 ---------- */
+function rPopup(){
+  const p = ui.popup; if(!p) return '';
+  const busy = ui.busy && !net.noLock;
+  const foot = (act) => `<div class="pop-f"><button class="btn btn-w" data-act="popCancel" ${busy ? 'disabled' : ''}>${busy ? '처리 중…' : '취소'}</button><button class="btn btn-y" data-act="${act}" ${busy ? 'disabled' : ''}>${busy ? '처리 중…' : '확인'}</button></div>`;
+  let h = '', b = '', f = '';
+  if(p.type === 'pop01'){ h = '특별 당번 해금'; b = `<div class="rw">${icon('student')}<b>특별 당번</b></div>${STR.SUP_UNLOCK_DESC}<br><span style="color:var(--sub);font-size:16px">${STR.SUP_UNLOCK_WHERE}</span>`; f = `<div class="pop-f"><button class="btn btn-y" data-act="pop01ok">확인</button></div>`; }
+  if(p.type === 'pop02'){ const s = stu(ui.selected); h = '특별 당번 임명';
+    b = `<div class="who"><div class="pic">${SIL(60)}</div>${nm(s)}</div>${noChange(s) ? `<div class="warn">${STR.SUP_NO_CHANGE_WARN}</div>` : ''}${STR.SUP_REGISTER_CONFIRM}`; f = foot('confirm'); }
+  if(p.type === 'pop03'){ h = '첫 임명 보상'; b = `<div class="rw"><span class="tkic"></span><b>${ITEM_NAME} ×${RULE.first_reward_count}</b></div><div style="text-align:center">${fmtStr('SUP_FIRST_REWARD', {item_name:ITEM_NAME, count:RULE.first_reward_count})}</div>`; f = `<div class="pop-f"><button class="btn btn-y" data-act="pop03ok">확인</button></div>`; }
+  if(p.type === 'pop04'){ const s = stu(view.slot.student_id); h = '특별 당번 해제'; const ew = s && EQ_UNLOCK.some((req,i) => s.lv < req && s.equip[i]); b = `<div class="who"><div class="pic">${SIL(60)}</div>${s ? nm(s) : ''}</div>${ew ? `<div class="warn">${STR.SUP_RELEASE_EQUIP_WARN}</div>` : ''}${STR.SUP_RELEASE_CONFIRM}`; f = foot('confirm'); }
+  if(p.type === 'pop05'){ h = '대기 시간 초기화'; b = `<div class="rw"><span class="tkic"></span></div>${fmtStr('SUP_RESET_CONFIRM', {item_name:ITEM_NAME, count:view.items})}`; f = foot('confirm'); }
+  return `<div class="dim" data-act="noop"><div class="pop" data-pop="${p.type}"><div class="pop-h">${h}</div><div class="pop-b">${b}</div>${f}</div></div>`;
+}
+
+/* =========================================================
+   6. 렌더
+   ========================================================= */
+const frame = document.getElementById('frame');
+const SCREEN_ID = {lobby:'SCR-01 로비', s02:'SCR-02 특별 당번', s03:'SCR-03 학생 선택', e1:'SCR-E1 학생 목록', e2:'SCR-E2 학생 정보', e3:'SCR-E3 편성'};
+function curScreenLabel(){
+  let t = SCREEN_ID[ui.screen];
+  if(ui.screen === 's02') t += ` · ${({empty:'빈 슬롯', assigned:'임명됨', cooldown:'쿨타임', locked:'잠김'})[slotState()]}`;
+  if(ui.screen === 'e3') t += ui.squad === 'pvp' ? ' · 전술 대항전' : ` · ${ui.squad}부대 ${ui.fType}`;
+  if(ui.overlay) t = 'SCR-01b 학생 메뉴 선택';
+  if(ui.popup) t += ` + ${({pop01:'POP-01 해금 안내', pop02:'POP-02 임명 확인', pop03:'POP-03 첫 임명 보상', pop04:'POP-04 해제 확인', pop05:'POP-05 초기화 확인'})[ui.popup.type]}`;
+  return t;
+}
+function render(){
+  let h = '';
+  if(ui.screen === 'lobby'){ h = rLobby(); if(ui.overlay) h += rMenu(); }
+  else if(ui.screen === 's02') h = rS02();
+  else if(ui.screen === 's03') h = rS03();
+  else if(ui.screen === 'e1') h = rE1();
+  else if(ui.screen === 'e2') h = rE2();
+  else if(ui.screen === 'e3') h = rE3();
+  h += rPopup();
+  if(ui.toast) h += `<div class="toast">${ui.toast}</div>`;
+  frame.innerHTML = h;
+  ui.lastState = slotState();
+  renderPanel();
+  checkLobbyUnlock();
+}
+function checkLobbyUnlock(){
+  if(ui.screen === 'lobby' && !ui.overlay && !ui.popup && view.account.cleared85 && !view.guide.popupSeen && !ui.lobbyFx){
+    ui.lobbyFx = true; setTimeout(() => { render(); setTimeout(() => { if(ui.screen === 'lobby' && !view.guide.popupSeen){ ui.popup = {type:'pop01'}; render(); } }, 950); }, 0);
+  }
+}
+
+/* =========================================================
+   7. 입력 처리
+   ========================================================= */
+function go(scr){ ui.prev = ui.screen; ui.screen = scr; ui.tip = null; }
+const A = {
+  noop(){},
+  out(){ toast('MOCK_OUT'); },
+  openMenu(){
+    ui.overlay = true;
+    if(view.account.cleared85 && !view.guide.cardFxPlayed){
+      ui.cardFx = true; db.guide.cardFxPlayed = true; refetch();
+      setTimeout(() => { ui.cardFx = false; render(); }, 1150);
+    }
+    render();
+  },
+  closeMenu(){ ui.overlay = false; render(); },
+  goList(){ ui.overlay = false; ui.listTab = 'ALL'; go('e1'); render(); },
+  goForm(){ ui.squad = 1; ui.fType = 'STRIKER'; go('e3'); render(); },
+  goSup(){
+    if(slotState() === 'locked'){ toast('SUP_LOCKED_HINT'); return; }
+    ui.overlay = false; go('s02');
+    if(!view.guide.highlightCleared){ db.guide.highlightCleared = true; refetch(); }
+    render();
+  },
+  backLobby(){ ui.popup = null; go('lobby'); render(); },
+  goSelect(){ ui.selected = null; ui.tab = 'ALL'; go('s03'); render(); },
+  cancelSelect(){ ui.selected = null; go('s02'); render(); },
+  tab(el){ ui.tab = el.dataset.tab; render(); },
+  ltab(el){ ui.listTab = el.dataset.tab; render(); },
+  squad(el){ const v = el.dataset.sq; ui.squad = v === 'pvp' ? 'pvp' : +v; render(); },
+  ftype(){ ui.fType = ui.fType === 'STRIKER' ? 'SPECIAL' : 'STRIKER'; render(); },
+  pick(el){ ui.selected = +el.dataset.id; render(); },
+  goDetail(el){ ui.detailId = +el.dataset.id; ui.detailFrom = ui.screen; go('e2'); render(); },
+  backDetail(){ go(ui.detailFrom || 'e1'); render(); },
+  tip(el){ ui.tip = ui.tip === el.dataset.k ? null : el.dataset.k; render(); },
+  locked(){ toast('SUP_GROWTH_LOCKED'); },
+  equip(el){ const st = db.students.find(x => x.id === ui.detailId); st.equip[+el.dataset.i] = 'T1'; refetch(); toast(null, '[목업] 보유 장비 T1을 장착했습니다'); },
+  vacant(){ toast(null, '[목업] 학생 배치는 목업 범위 외 기능입니다'); },
+  sib(el){ const o = view.students.slice().sort(byLv); const i = o.findIndex(x => x.id === ui.detailId); ui.detailId = o[(i + +el.dataset.d + o.length) % o.length].id; ui.tip = null; render(); },
+  askRegister(){ if(!ui.selected) return; ui.popup = {type:'pop02', sid:++ui.sid, kind:'register'}; render(); },
+  askRelease(){ ui.popup = {type:'pop04', sid:++ui.sid, kind:'release'}; render(); },
+  askReset(){ if(view.items < 1) return; ui.popup = {type:'pop05', sid:++ui.sid, kind:'reset'}; render(); },
+  popCancel(){ ui.popup = null; render(); },
+  pop01ok(){ db.guide.popupSeen = true; refetch(); ui.popup = null; ui.lobbyFx = false; render(); },
+  pop03ok(){ ui.popup = null; render(); },
+  async confirm(){
+    const p = ui.popup; if(!p) return;
+    if(ui.busy && !net.noLock) return;                        // EX-01 클라이언트 잠금
+    ui.busy = true; render();
+    const r = await serverCall(p.kind, p.kind === 'register' ? {id:ui.selected} : {});
+    if(ui.handled[p.sid]) return;                             // EX-01 중복 응답 무시
+    ui.handled[p.sid] = true; ui.busy = false;
+    const before = view.slot.first_reward_claimed;
+    ui.popup = null;
+    if(r.ok){
+      refetch(); if(p.kind === 'register'){ ui.selected = null; go('s02'); }
+      if(r.reward) ui.popup = {type:'pop03'};
+      render(); return;
+    }
+    go('s02'); ui.selected = null;
+    if(r.code === 'NETWORK'){                                 // EX-02 응답 유실 → 재조회
+      toast('SUP_ERR_NETWORK');
+      setTimeout(() => { refetch(); if(!before && view.slot.first_reward_claimed) ui.popup = {type:'pop03'}; render(); }, 900);
+      return;
+    }
+    if(r.code === 'COOLDOWN'){ net.skew = false; refetch(); toast('SUP_ERR_COOLDOWN'); return; }   // EX-03 서버 시간 재동기화
+    refetch(); toast('SUP_ERR_STATE');
+  }
+};
+frame.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]');
+  if(ui.tip && !(el && el.dataset.act === 'tip')){ ui.tip = null; if(!el){ render(); return; } }
+  if(!el || el.disabled) return;
+  const fn = A[el.dataset.act]; if(fn) fn(el);
+});
+setInterval(() => {
+  if(slotState() !== ui.lastState){ render(); return; }
+  frame.querySelectorAll('[data-timer]').forEach(n => n.textContent = hms(remain()));
+}, 200);
+setInterval(renderPanel, 1000);
+
+/* =========================================================
+   8. 검토용 테스트 패널
+   ========================================================= */
+const SCN = [
+  {id:'S1', t:'해금 → 첫 임명 → 보상', set:d => {}, scr:'lobby', steps:['패널의 [8-5 클리어 처리]','로비: [학생] 아이콘 연출 → POP-01 확인','[학생] → [특별 당번] 카드(잠금 해제 연출)','빈 슬롯 → [학생 이름 A] 선택 → 선택완료 → 확인'], ex:'POP-03 교대권 ×5, 슬롯 임명됨, 로그 REGISTER 1건, [학생] 강조는 SCR-02 진입 시 해제'},
+  {id:'S2', t:'학생 리스트·상세 표시 · 육성 잠금', set:assignA, scr:'e1', steps:['학생 리스트에서 [학생 이름 A] 카드 확인','카드 터치 → 상세','주황 수치 터치 → 툴팁','레벨업 버튼 터치'], ex:'리스트: 주황 테두리·당번 뱃지·Lv.35 / 상세: 바뀐 항목만 주황 ▲, 툴팁 "원래 수치: Lv.12", SUP_GROWTH_LOCKED 토스트'},
+  {id:'S3', t:'해제 → 쿨타임 → 초기화 → 재임명', set:assignA, scr:'s02', steps:['[해제] → 확인','[초기화] → 확인','[임명] → [학생 이름 B] → 선택완료 → 확인'], ex:'교대권 5→4, 로그 RELEASE·RESET·REGISTER, B는 기본 스킬(10)에 ✓ 없음'},
+  {id:'S4', t:'쿨타임 만료 시 버튼 전환', set:d => { base(d); d.items = 5; d.slot.cooldown_end_at = Date.now() + 10000; }, scr:'s02', steps:['10초 대기'], ex:'타이머 00:00:00 도달 → 빈 슬롯, 버튼 [초기화] → [임명]'},
+  {id:'S5', t:'교대권 0개', set:d => { base(d); d.items = 0; d.slot.cooldown_end_at = Date.now() + 86400000; }, scr:'s02', steps:['[초기화] 버튼 확인'], ex:'버튼 비활성, "보유 0" 표시, 눌러도 반응 없음'},
+  {id:'S6', t:'확인 연속 클릭 (서버 재검사)', set:d => { base(d); d.items = 5; }, scr:'s02', net:{noLock:true}, steps:['클라이언트 잠금 끄기 상태(자동 설정)','[임명] → A 선택 → 선택완료','POP-02 [확인]을 0.4초 안에 여러 번 클릭'], ex:'서버는 첫 요청만 반영, 이후 요청은 STATE 거절 → 클라이언트가 무시. 로그 REGISTER 1건'},
+  {id:'S7', t:'클라이언트 시계 오차', set:d => { base(d); d.items = 0; d.slot.cooldown_end_at = Date.now() + 25000; }, scr:'s02', net:{skew:true}, steps:['타이머가 약 5초 뒤 00:00:00 → [임명] 활성','바로 [임명] → A → 선택완료 → 확인 (20초 안에)'], ex:'SUP_ERR_COOLDOWN 토스트, 서버 시간으로 재동기화되어 남은 시간이 다시 표시'},
+  {id:'S8', t:'처리 중 연결 끊김', set:d => { base(d); d.slot.first_reward_claimed = false; d.items = 0; }, scr:'s02', net:{dropNext:true}, steps:['[임명] → A → 선택완료 → 확인'], ex:'SUP_ERR_NETWORK 토스트 → 재조회 → 임명됨·교대권 5·POP-03 1회. 부분 반영 없음, 로그 1건'},
+  {id:'S9', t:'계정 레벨 실시간 동기화', set:assignA, scr:'s02', steps:['패널 [계정 Lv +1]','학생 리스트·상세·편성도 확인'], ex:'SCR-02·리스트·상세·편성의 A 레벨이 함께 36으로 갱신'},
+  {id:'S10', t:'편성 · 전술 대항전 표시', set:assignA, scr:'e3', steps:['1부대 STRIKER에서 A 이름판 확인','왼쪽 [전술 대항전] 탭'], ex:'1부대: 주황 이름판·당번·Lv.35·★5 / 전술 대항전: 당번 + 지원 미적용, Lv.12 ★3 원본, 편성 유지'},
+  {id:'S11', t:'바뀌는 항목이 없는 학생', set:d => { base(d); d.items = 5; }, scr:'s02', steps:['[임명] → [학생 이름 C] → 선택완료'], ex:'POP-02에 SUP_NO_CHANGE_WARN 표시, 확인 시 정상 임명, ✓ 없음'},
+  {id:'S12', t:'지원으로 열린 장비 칸 · 해제 후 처리', set:d => { assignA(d); }, scr:'s02', steps:['학생 터치 → 학생 정보: 3번 장비 칸(Lv.20)이 "지원 해금"으로 열림','빈 칸 터치 → T1 장착(목업 단순화)','뒤로 → [해제] → POP-04 경고 확인 → 확인','학생 목록 → [학생 이름 A] → 3번 칸 확인'], ex:'POP-04에 SUP_RELEASE_EQUIP_WARN 표시. 해제 후 3번 칸은 Lv.20 잠금, 장착한 T1은 그대로 남고 "효과 미적용" 표시'}
+];
+function base(d){ d.account.cleared85 = true; d.guide = {popupSeen:true, cardFxPlayed:true, highlightCleared:true}; d.slot.first_reward_claimed = true; }
+function assignA(d){ base(d); d.slot.student_id = 10010; d.items = 5; }
+let curScn = null;
+function runScn(i){
+  const s = SCN[i]; curScn = i;
+  db = freshDB(); s.set(db);
+  net.dropNext = false; net.noLock = false; net.skew = false;
+  Object.assign(net, s.net || {});
+  refetch();
+  Object.assign(ui, {screen:s.scr, prev:'lobby', overlay:false, popup:null, selected:null, tip:null, busy:false, lobbyFx:false, cardFx:false, handled:{}, detailId:null, squad:1, fType:'STRIKER', listTab:'ALL', tab:'ALL'});
+  render();
+}
+const T = {
+  reset(){ curScn = null; db = freshDB(); net.dropNext = net.noLock = net.skew = false; refetch(); Object.assign(ui, {screen:'lobby', overlay:false, popup:null, selected:null, tip:null, busy:false, lobbyFx:false, cardFx:false, handled:{}}); render(); },
+  clear(){ db.account.cleared85 = !db.account.cleared85; if(!db.account.cleared85){ db.guide = {popupSeen:false, cardFxPlayed:false, highlightCleared:false}; ui.lobbyFx = false; } refetch(); render(); },
+  lvUp(){ if(db.account.level < 90){ db.account.level++; refetch(); render(); } },
+  lvDn(){ const minLv = Math.max(...db.students.map(s => s.lv)); if(db.account.level > minLv){ db.account.level--; refetch(); render(); } },
+  cd10(){ if(db.slot.student_id !== null){ toast(null,'[검토] 임명 중에는 쿨타임을 설정할 수 없습니다'); return; } db.slot.cooldown_end_at = Date.now() + 10000; refetch(); render(); },
+  it0(){ db.items = 0; refetch(); render(); },
+  it5(){ db.items = 5; refetch(); render(); },
+  flag(){ db.slot.first_reward_claimed = false; refetch(); render(); },
+  drop(){ net.dropNext = !net.dropNext; renderPanel(); },
+  nolock(){ net.noLock = !net.noLock; renderPanel(); },
+  skew(){ net.skew = !net.skew; render(); },
+  dark(){ const r = document.documentElement.style; r.setProperty('--sup-text', r.getPropertyValue('--sup-text') === '#F08C00' ? '#C25E00' : '#F08C00'); renderPanel(); }
+};
+const panel = document.getElementById('panel');
+panel.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-t]'); if(b){ T[b.dataset.t](); return; }
+  const s = ev.target.closest('[data-scn]'); if(s) runScn(+s.dataset.scn);
+});
+function renderPanel(){
+  const s = db.slot, now = serverNow();
+  const cd = s.cooldown_end_at ? (now < s.cooldown_end_at ? `${hms(s.cooldown_end_at - now)} 남음` : '만료(판정상 빈 슬롯)') : 'NULL';
+  const dark = document.documentElement.style.getPropertyValue('--sup-text') === '#F08C00';
+  const sc = curScn !== null ? SCN[curScn] : null;
+  panel.innerHTML = `<h3>검토용 테스트 패널</h3>
+    <div>현재 화면: <span class="scr-id">${curScreenLabel()}</span></div>
+    <h4>시나리오 바로 시작</h4>
+    <div class="scn-list">${SCN.map((x,i) => `<button class="tbtn ${curScn === i ? 'on' : ''}" data-scn="${i}" title="${x.t}">${x.id}</button>`).join('')}</div>
+    ${sc ? `<div class="scn-box"><b>${sc.id}. ${sc.t}</b><ol>${sc.steps.map(x => `<li>${x}</li>`).join('')}</ol><div style="margin-top:4px"><b style="display:inline">예상 결과</b> ${sc.ex}</div></div>` : '<div class="note">시나리오를 고르면 시작 상태로 바뀌고 조작 순서와 예상 결과가 표시됩니다.</div>'}
+    <h4>상태 조작</h4>
+    <button class="tbtn" data-t="reset">전체 초기화</button>
+    <button class="tbtn ${db.account.cleared85 ? 'on' : ''}" data-t="clear">8-5 클리어 처리</button>
+    <button class="tbtn" data-t="lvDn">계정 Lv −1</button><button class="tbtn" data-t="lvUp">계정 Lv +1</button>
+    <button class="tbtn" data-t="cd10">쿨타임 10초로</button>
+    <button class="tbtn" data-t="it0">교대권 0개</button><button class="tbtn" data-t="it5">교대권 5개</button>
+    <button class="tbtn" data-t="flag">첫 보상 플래그 초기화</button>
+    <h4>실패·예외 재현</h4>
+    <div class="tgl" data-t="drop"><input type="checkbox" ${net.dropNext ? 'checked' : ''} tabindex="-1" style="pointer-events:none"> 다음 요청 응답 유실 (연결 끊김)</div>
+    <div class="tgl" data-t="nolock"><input type="checkbox" ${net.noLock ? 'checked' : ''} tabindex="-1" style="pointer-events:none"> 클라이언트 버튼 잠금 끄기 (서버 재검사 확인용)</div>
+    <div class="tgl" data-t="skew"><input type="checkbox" ${net.skew ? 'checked' : ''} tabindex="-1" style="pointer-events:none"> 클라이언트 시계 20초 빠름</div>
+    <div class="tgl" data-t="dark"><input type="checkbox" ${dark ? 'checked' : ''} tabindex="-1" style="pointer-events:none"> 강조 텍스트 밝은 주황(#F08C00) 비교</div>
+    <h4>서버 데이터 (시뮬레이션)</h4>
+    <table><tr><th>User_Support_Slot</th><th>값</th></tr>
+      <tr><td>student_id</td><td>${s.student_id ?? 'NULL'}${s.student_id ? ` (${nm(db.students.find(x => x.id === s.student_id))})` : ''}</td></tr>
+      <tr><td>cooldown_end_at</td><td>${cd}</td></tr>
+      <tr><td>first_reward_claimed</td><td>${s.first_reward_claimed}</td></tr>
+      <tr><td>인벤토리 ${RULE.first_reward_item_id}</td><td>${db.items}</td></tr>
+      <tr><td>계정 레벨 / 8-5</td><td>${db.account.level} / ${db.account.cleared85 ? '클리어' : '미클리어'}</td></tr>
+      <tr><td>A 장비 (목업)</td><td>${db.students[0].equip.map(x => x || '-').join(' / ')}</td></tr>
+      <tr><td>가이드 플래그</td><td>팝업 ${+db.guide.popupSeen} · 카드연출 ${+db.guide.cardFxPlayed} · 강조해제 ${+db.guide.highlightCleared}</td></tr></table>
+    <h4>Sup_Log (최근 8건)</h4>
+    ${db.logs.length ? `<table><tr><th>id</th><th>event</th><th>student</th><th>Lv</th><th>stage</th><th>time</th></tr>${db.logs.slice(-8).reverse().map(l => `<tr><td class="num">${l.log_id}</td><td>${l.event_type}</td><td>${l.student_id ?? '-'}</td><td class="num">${l.account_level}</td><td>${l.last_cleared_stage}</td><td>${l.created_at}</td></tr>`).join('')}</table>` : '<div class="note">기록 없음</div>'}
+    <h4>시뮬레이션 범위</h4>
+    <div class="note">서버 응답 0.4초 지연, 서버 시간은 브라우저 시계, 연결 끊김은 "서버 반영 후 응답 유실"로 재현합니다. 실제 서버·보안·전투·육성 기능은 구현하지 않았습니다. 편성의 [전술 대항전] 탭은 확인용으로 추가한 것이며, 실제 게임에서는 전술 대항전 메뉴 안에 있습니다.</div>`;
+}
+
+/* =========================================================
+   9. 화면 맞춤
+   ========================================================= */
+const wrap = document.getElementById('stageWrap');
+function fit(){ const s = wrap.clientWidth / 1280; frame.style.transform = `scale(${s})`; wrap.style.height = (720 * s) + 'px'; }
+window.addEventListener('resize', fit);
+fit(); render();
+if(window.__CFG){                                   // 포트폴리오 문서에서 특정 상태로 시작
+  const c = window.__CFG;
+  document.body.classList.add(c.mode === 'demo' ? 'm-demo' : 'm-embed');
+  if(c.scn != null) runScn(c.scn);
+  if(c.js) eval(c.js);
+  fit(); render();
+}
+<\/script>
+</body>
+</html>
+</script>
+<script>
+(function(){
+  /* ---------- 목업 원본과 상태 프리셋 ---------- */
+  const SRC = document.getElementById('mockSrc').textContent.replace(/<\\\/script/g, '</' + 'script');
+  const P = {
+    s02A:{scn:2},
+    s02B:{scn:2, js:"db.slot.student_id=10011; refetch();"},
+    s02E:{scn:10},
+    s02C:{scn:3, js:"db.slot.cooldown_end_at=Date.now()+82677000; db.items=5; refetch();"},
+    menuLocked:{scn:0, js:"ui.overlay=true;"},
+    menuHL:{scn:0, js:"db.account.cleared85=true; db.guide.popupSeen=true; db.guide.cardFxPlayed=true; refetch(); ui.overlay=true;"},
+    s03sel:{scn:10, js:"go('s03'); ui.selected=10010;"},
+    e1:{scn:1},
+    e2A:{scn:1, js:"ui.detailId=10010; ui.detailFrom='e1'; go('e2'); ui.tip='lv';"},
+    e2After:{scn:11, js:"db.students[0].equip[2]='T1'; db.slot.student_id=null; db.slot.cooldown_end_at=Date.now()+86400000; refetch(); ui.detailId=10010; ui.detailFrom='e1'; go('e2');"},
+    e3:{scn:9},
+    e3pvp:{scn:9, js:"ui.squad='pvp';"},
+    pop02:{scn:10, js:"go('s03'); ui.selected=10010; ui.popup={type:'pop02',sid:99,kind:'register'};"}
+  };
+  const NAMES = {s02A:'SCR-02 임명됨', s02B:'SCR-02 학생 B', s02E:'SCR-02 빈 슬롯', s02C:'SCR-02 쿨타임', menuLocked:'SCR-01b 학생 메뉴', menuHL:'SCR-01b 해금 직후', s03sel:'SCR-03 학생 선택', e1:'SCR-E1 학생 리스트', e2A:'SCR-E2 학생 정보', e2After:'SCR-E2 해제 후', e3:'SCR-E3 편성', e3pvp:'SCR-E3 전술 대항전', pop02:'POP-02 임명 확인'};
+  const docFor = (cfg, mode) => SRC.replace('<body>', '<body><script>window.__CFG=' + JSON.stringify(Object.assign({}, cfg, {mode})) + ';</' + 'script>');
+
+  /* ---------- 슬라이드 ---------- */
+  const deck = document.getElementById('deck');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  slides.forEach((s, i) => { const n = document.createElement('div'); n.className = 'pnum'; n.textContent = (i + 1) + ' / ' + total; s.appendChild(n); });
+
+  /* 정적 화면: 목업을 지정 상태로 띄우고 번호 표시를 겹친다 (조작 불가) */
+  document.querySelectorAll('.shot').forEach(sh => {
+    (sh.dataset.mk || '').split(';').filter(Boolean).forEach(t => {
+      const [x, y, n] = t.split(','); const m = document.createElement('span');
+      m.className = 'mk'; m.textContent = n; m.style.left = (x / 1280 * 100) + '%'; m.style.top = (y / 720 * 100) + '%'; sh.appendChild(m);
+    });
+  });
+  function loadShots(slide){
+    if(!slide) return;
+    slide.querySelectorAll('.shot').forEach(sh => {
+      if(sh.querySelector('iframe')) return;
+      const f = document.createElement('iframe'); f.setAttribute('tabindex', '-1'); f.setAttribute('aria-hidden', 'true');
+      f.srcdoc = docFor(P[sh.dataset.p], 'embed'); sh.insertBefore(f, sh.firstChild);
+    });
+  }
+  let cur = 0;
+  function show(i){
+    cur = Math.max(0, Math.min(total - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('active', k === cur));
+    loadShots(slides[cur]); loadShots(slides[cur + 1]);
+    history.replaceState(null, '', '#' + (cur + 1));
+  }
+  function fit(){ const s = Math.min(innerWidth / 1280, innerHeight / 720); deck.style.transform = 'scale(' + s + ')'; }
+  addEventListener('resize', fit);
+
+  /* ---------- 시연 모드 ---------- */
+  const layer = document.getElementById('demoLayer'), frame = document.getElementById('demoFrame');
+  function openDemo(cfg, name){
+    document.getElementById('demoName').textContent = name;
+    frame.srcdoc = docFor(cfg, 'demo'); layer.classList.add('on'); frame.focus();
+  }
+  function closeDemo(){ layer.classList.remove('on'); frame.srcdoc = ''; document.body.focus(); show(cur); }
+  document.getElementById('demoClose').addEventListener('click', closeDemo);
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.demo'); if(!b) return;
+    if(b.dataset.scn != null) openDemo({scn:+b.dataset.scn}, '시나리오 S' + (+b.dataset.scn + 1));
+    else openDemo(P[b.dataset.p], NAMES[b.dataset.p]);
+  });
+
+  /* ---------- 네비게이션: 시연 중이거나 입력 중에는 슬라이드 키를 쓰지 않는다 ---------- */
+  document.getElementById('prevBtn').addEventListener('click', () => show(cur - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => show(cur + 1));
+  document.addEventListener('keydown', e => {
+    if(layer.classList.contains('on')){ if(e.key === 'Escape') closeDemo(); return; }
+    const t = e.target; if(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if(e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); show(cur + 1); }
+    else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); show(cur - 1); }
+    else if(e.key === 'Home') show(0); else if(e.key === 'End') show(total - 1);
+  });
+
+  fit();
+  const h = parseInt(location.hash.slice(1), 10);
+  show(isNaN(h) ? 0 : h - 1);
+  window.__loadAll = () => slides.forEach(loadShots);
+  const q = new URLSearchParams(location.search);
+  if(q.has('demo')){ const n = parseInt(q.get('demo'), 10); if(n >= 1 && n <= 12) openDemo({scn:n - 1}, '시나리오 S' + n); }
+  else if(q.has('view') && P[q.get('view')]) openDemo(P[q.get('view')], NAMES[q.get('view')]);
+})();
+</script>
+</body>
+</html>
